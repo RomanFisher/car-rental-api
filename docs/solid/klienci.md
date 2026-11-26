@@ -26,3 +26,14 @@ bez zmiany kodu serwisu ani pozostalych regul.
 `klienci/serwis/WeryfikacjaKlientowService.java` implementuje kontrakt
 `klienci/api/WeryfikacjaKlientow.java`. Modul wypozyczen moze sprawdzic
 uprawnienia klienta przez interfejs, bez zaleznosci od jego encji i repozytorium.
+
+## Przyklady w Swagger UI
+
+Po uruchomieniu aplikacji otworz [Swagger UI](http://localhost:8080/swagger-ui.html)
+i rozwin grupe **Klienci**. Przyklady rejestracji i edycji zawieraja wylacznie
+fikcyjne dane. Do sprawdzenia uprawnien uzyj identyfikatora zwroconego podczas
+rejestracji oraz daty zwrotu pozniejszej od daty rozpoczecia.
+
+- [Operacje modulu klienci](../zrzuty/klienci/swagger-operacje.png)
+- [Rejestracja z przykladowym zapytaniem](../zrzuty/klienci/swagger-rejestracja.png)
+- [Parametry i odpowiedzi weryfikacji](../zrzuty/klienci/swagger-uprawnienia.png)
