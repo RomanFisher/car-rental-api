@@ -32,7 +32,7 @@ package pl.wypozyczalnia.flota.api;
 
 public interface KatalogSamochodow {
     Optional<DaneSamochodu> znajdz(Long samochodId);
-    List<DaneSamochodu> dostepneDoWynajmu();
+    List<DaneSamochodu> pobierzDostepneDoWynajmu();
 }
 
 public record DaneSamochodu(Long id, String numerRejestracyjny, String marka, String model,
@@ -44,7 +44,7 @@ public record DaneSamochodu(Long id, String numerRejestracyjny, String marka, St
 package pl.wypozyczalnia.klienci.api;
 
 public interface WeryfikacjaKlientow {
-    WynikWeryfikacji sprawdz(Long klientId, LocalDate od, LocalDate dataZwrotu);
+    WynikWeryfikacji sprawdz(Long klientId, LocalDate dataRozpoczecia, LocalDate dataZwrotu);
 }
 
 public record WynikWeryfikacji(boolean klientIstnieje, List<String> powodyOdmowy) {
