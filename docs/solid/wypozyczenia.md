@@ -35,3 +35,15 @@ Encja opisuje stan wypozyczenia i jego mapowanie na tabele, repozytorium odpowia
 `wypozyczenia/model/Wypozyczenie.java`
 
 Wypozyczenie przechowuje tylko `klientId` i `samochodId`, bez relacji do encji i kluczy obcych innych modulow. Dane o kliencie i samochodzie modul pobiera przez interfejsy z pakietow `api`.
+
+### Otwarte-zamkniete (O)
+
+`wypozyczenia/serwis/cena/StrategiaCeny.java`, `wypozyczenia/serwis/cena/KalkulatorCeny.java`
+
+Kalkulator dostaje liste strategii i wybiera te z najwyzszym pasujacym progiem. Nowy rabat to nowa klasa z adnotacja `@Component`, bez zmian w kalkulatorze.
+
+### Podstawienie Liskov (L)
+
+`wypozyczenia/serwis/cena/CenaStandardowa.java`, `CenaTygodniowa.java`, `CenaMiesieczna.java`
+
+Kazda strategia spelnia ten sam kontrakt (prog i cena z dwoma miejscami po przecinku), wiec kalkulator uzywa ich wymiennie i nie sprawdza, z ktora klasa pracuje.
