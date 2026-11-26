@@ -98,8 +98,8 @@ git config user.email "twoj-adres-noreply@users.noreply.github.com"
 | Autor | Sprawdza i zatwierdza |
 |---|---|
 | RomanFisher | OleksandrPyrlyk |
-| Artsiom-Piatnitski | RomanFisher |
-| OleksandrPyrlyk | Artsiom-Piatnitski |
+| s101749-droid | RomanFisher |
+| OleksandrPyrlyk | s101749-droid |
 
 4. Autor nie scala wlasnego Pull Requestu bez zatwierdzenia.
 5. Scala sie tylko przy zielonym CI i po rozwiazaniu wszystkich uwag.
@@ -181,7 +181,7 @@ Autorzy modulow zmieniaja tylko swoje pliki, zeby nikt nie nadpisal dzialajacego
 
 | Kto | Jakie pliki moze zmieniac |
 |---|---|
-| Artsiom-Piatnitski | modul `flota`: kod i testy w `.../flota/`, `db/migration/flota/`, `src/test/resources/flota/`, `docs/solid/flota.md`, `docs/zrzuty/flota/` |
+| s101749-droid | modul `flota`: kod i testy w `.../flota/`, `db/migration/flota/`, `src/test/resources/flota/`, `docs/solid/flota.md`, `docs/zrzuty/flota/` |
 | OleksandrPyrlyk | modul `klienci`: te same sciezki dla `klienci` |
 | RomanFisher | wszystkie pliki: prowadzi modul `wypozyczenia` i czesc wspolna, w razie potrzeby poprawia tez inne moduly |
 

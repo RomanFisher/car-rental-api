@@ -5,7 +5,7 @@
 | Osoba | Modul | Schemat danych | Zadania |
 |---|---|---|---|
 | RomanFisher | wypozyczenia i czesc wspolna | `wypozyczenia` | [RomanFisher-wypozyczenia.md](RomanFisher-wypozyczenia.md) |
-| Artsiom-Piatnitski | flota | `flota` | [Artsiom-Piatnitski-flota.md](Artsiom-Piatnitski-flota.md) |
+| s101749-droid | flota | `flota` | [s101749-droid-flota.md](s101749-droid-flota.md) |
 | OleksandrPyrlyk | klienci | `klienci` | [OleksandrPyrlyk-klienci.md](OleksandrPyrlyk-klienci.md) |
 
 Kazda osoba spelnia wymagania samodzielnie: wlasny schemat danych, funkcje REST w warstwach Controller, Service i Repository, testy jednostkowe, integracyjne i funkcjonalne.

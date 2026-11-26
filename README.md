@@ -22,8 +22,8 @@ REST API wypozyczalni samochodow. Projekt koncowy: praca zespolowa w Git, czysty
 
 | Osoba | Za co odpowiada | Zadania | Przeglada Pull Requesty od |
 |---|---|---|---|
-| [RomanFisher](https://github.com/RomanFisher) | modul wypozyczen, czesc wspolna (interfejsy, obsluga bledow), konfiguracja projektu i CI, dokument koncowy i wydanie | [W0-W6](docs/zadania/RomanFisher-wypozyczenia.md) | Artsiom-Piatnitski |
-| [Artsiom-Piatnitski](https://github.com/Artsiom-Piatnitski) | modul floty: kategorie, samochody, statusy, `KatalogSamochodow` | [F1-F6](docs/zadania/Artsiom-Piatnitski-flota.md) | OleksandrPyrlyk |
+| [RomanFisher](https://github.com/RomanFisher) | modul wypozyczen, czesc wspolna (interfejsy, obsluga bledow), konfiguracja projektu i CI, dokument koncowy i wydanie | [W0-W6](docs/zadania/RomanFisher-wypozyczenia.md) | s101749-droid |
+| [s101749-droid](https://github.com/s101749-droid) | modul floty: kategorie, samochody, statusy, `KatalogSamochodow` | [F1-F6](docs/zadania/s101749-droid-flota.md) | OleksandrPyrlyk |
 | [OleksandrPyrlyk](https://github.com/OleksandrPyrlyk) | modul klientow: rejestracja, reguly wynajmu, `WeryfikacjaKlientow` | [K1-K6](docs/zadania/OleksandrPyrlyk-klienci.md) | RomanFisher |
 
 Kazda osoba przygotowuje dla swojego modulu: schemat danych, funkcje REST w warstwach Controller, Service i Repository, testy jednostkowe, integracyjne i funkcjonalne oraz opis zastosowanych zasad SOLID.

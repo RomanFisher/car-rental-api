@@ -9,7 +9,7 @@ readonly SKRYPT REPOZYTORIUM
 trap 'rm -rf -- "$REPOZYTORIUM"' EXIT
 
 readonly OPIEKUN="RomanFisher"
-readonly OD_FLOTY="Artsiom-Piatnitski"
+readonly OD_FLOTY="s101749-droid"
 readonly OD_KLIENTOW="OleksandrPyrlyk"
 readonly PLIK_WSPOLNY="src/main/java/pl/wypozyczalnia/wspolne/Zegar.java"
 readonly PLIK_FLOTY="src/main/java/pl/wypozyczalnia/flota/serwis/SamochodService.java"

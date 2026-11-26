@@ -1,4 +1,4 @@
-# Modul flota (Artsiom-Piatnitski)
+# Modul flota (s101749-droid)
 
 Pakiet: `pl.wypozyczalnia.flota`. Schemat bazy: `flota`. Sprawdza: RomanFisher.
 
