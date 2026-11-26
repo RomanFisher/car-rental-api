@@ -11,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import pl.wypozyczalnia.klienci.model.Klient;
 import pl.wypozyczalnia.klienci.serwis.reguly.BrakBlokadyKlienta;
 import pl.wypozyczalnia.klienci.serwis.reguly.MinimalnyStazPrawaJazdy;
@@ -98,6 +99,16 @@ class RegulyWynajmuServiceTest {
 						"Prawo jazdy musi byc wazne do dnia zwrotu wlacznie.",
 						"Klient jest zablokowany.",
 						"Inna odmowa.");
+	}
+
+	@Test
+	void springZnajdujeWszystkieReguly() {
+		String pakiet = RegulaWynajmu.class.getPackageName();
+		try (var kontekst = new AnnotationConfigApplicationContext(pakiet)) {
+			assertThat(kontekst.getBeansOfType(RegulaWynajmu.class))
+					.containsKeys("minimalnyWiekKlienta", "minimalnyStazPrawaJazdy")
+					.containsKeys("waznoscPrawaJazdy", "brakBlokadyKlienta");
+		}
 	}
 
 	private Klient poprawnyKlient() {

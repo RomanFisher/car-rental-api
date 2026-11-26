@@ -45,6 +45,11 @@ public class Klient {
 
 	public Klient(String imie, String nazwisko, String email, LocalDate dataUrodzenia,
 			String numerPrawaJazdy, LocalDate prawoJazdyOd, LocalDate prawoJazdyWazneDo) {
+		zmienDane(imie, nazwisko, email, dataUrodzenia, numerPrawaJazdy, prawoJazdyOd, prawoJazdyWazneDo);
+	}
+
+	public void zmienDane(String imie, String nazwisko, String email, LocalDate dataUrodzenia,
+			String numerPrawaJazdy, LocalDate prawoJazdyOd, LocalDate prawoJazdyWazneDo) {
 		this.imie = imie;
 		this.nazwisko = nazwisko;
 		this.email = email;
@@ -52,6 +57,10 @@ public class Klient {
 		this.numerPrawaJazdy = numerPrawaJazdy;
 		this.prawoJazdyOd = prawoJazdyOd;
 		this.prawoJazdyWazneDo = prawoJazdyWazneDo;
+	}
+
+	public void ustawBlokade(boolean zablokowany) {
+		this.zablokowany = zablokowany;
 	}
 
 	public Long getId() {

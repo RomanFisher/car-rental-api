@@ -2,7 +2,9 @@ package pl.wypozyczalnia.klienci.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -91,8 +93,133 @@ class KlientControllerIT {
 				.andExpect(jsonPath(odpowiedziOdczytu + "['404']" + schematBledu).value(problemDetail));
 	}
 
+	@Test
+	void weryfikujeKlientaIZwracaWszystkiePowodyOdmowy() throws Exception {
+		String klient = zarejestruj("uprawnienia@example.test", "TEST-006");
+
+		sprawdzUprawnienia(klient, "2029-01-01", "2030-06-10")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.mozeWynajac").value(true))
+				.andExpect(jsonPath("$.powodyOdmowy").isEmpty());
+
+		sprawdzUprawnienia(klient, "2029-01-01", "2030-06-11")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.mozeWynajac").value(false))
+				.andExpect(jsonPath("$.powodyOdmowy.length()").value(1));
+
+		ustawBlokade(klient, true)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.zablokowany").value(true));
+
+		sprawdzUprawnienia(klient, "2029-01-01", "2030-06-11")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.powodyOdmowy.length()").value(2));
+
+		ustawBlokade(klient, false)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.zablokowany").value(false));
+	}
+
+	@Test
+	void odrzucaNiepoprawnyTerminIBrakKlienta() throws Exception {
+		String nieistniejacy = SCIEZKA + "/" + Long.MAX_VALUE;
+		sprawdzUprawnienia(nieistniejacy, "2030-06-11", "2030-06-10").andExpect(status().isBadRequest());
+		sprawdzUprawnienia(nieistniejacy, "bledna-data", "2030-06-10").andExpect(status().isBadRequest());
+		sprawdzUprawnienia(nieistniejacy, "2030-06-09", "2030-06-10").andExpect(status().isNotFound());
+		ustawBlokade(nieistniejacy, true).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void edytujeDaneZachowujacBlokade() throws Exception {
+		String klient = zarejestruj("przed@example.test", "TEST-007");
+		ustawBlokade(klient, true).andExpect(status().isOk());
+
+		edytuj(klient, " PO@EXAMPLE.TEST ", " test-007 ")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value("po@example.test"))
+				.andExpect(jsonPath("$.zablokowany").value(true));
+		mockMvc.perform(get(klient))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value("po@example.test"));
+	}
+
+	@Test
+	void odrzucaNiepoprawnaEdycjeBrakKlientaIKonflikty() throws Exception {
+		String klient = zarejestruj("edycja@example.test", "TEST-008");
+		zarejestruj("zajety@example.test", "TEST-009");
+
+		edytuj(klient, "bledny-email", "TEST-008").andExpect(status().isBadRequest());
+		edytuj(SCIEZKA + "/" + Long.MAX_VALUE, "edycja@example.test", "TEST-008")
+				.andExpect(status().isNotFound());
+		edytuj(klient, "zajety@example.test", "TEST-008").andExpect(status().isConflict());
+		edytuj(klient, "edycja@example.test", "TEST-009").andExpect(status().isConflict());
+
+		mockMvc.perform(get(klient))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value("edycja@example.test"))
+				.andExpect(jsonPath("$.numerPrawaJazdy").value("TEST-008"));
+	}
+
+	@Test
+	void wyszukujePoPelnychNazwiskachBezWzgleduNaWielkoscLiter() throws Exception {
+		zarejestruj("wyszukiwanie@example.test", "TEST-010");
+		mockMvc.perform(get(SCIEZKA).param("nazwisko", " PRZYKLADOWA "))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[?(@.email == 'wyszukiwanie@example.test')]").isNotEmpty());
+		mockMvc.perform(get(SCIEZKA).param("nazwisko", "Przyklad"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isEmpty());
+		mockMvc.perform(get(SCIEZKA).param("nazwisko", " ")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void edycjaSprawdzaDatyTakJakRejestracja() throws Exception {
+		String klient = zarejestruj("daty@example.test", "TEST-011");
+		String bledneDane = daneKlienta("daty@example.test", "TEST-011")
+				.replace("2030-06-10", "2015-06-09");
+
+		mockMvc.perform(put(klient).contentType(MediaType.APPLICATION_JSON).content(bledneDane))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(get(klient))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.prawoJazdyWazneDo").value("2030-06-10"));
+	}
+
+	@Test
+	void odrzucaZwrotWDniuRozpoczecia() throws Exception {
+		String klient = zarejestruj("termin@example.test", "TEST-012");
+
+		sprawdzUprawnienia(klient, "2029-01-01", "2029-01-01").andExpect(status().isBadRequest());
+	}
+
+	private ResultActions sprawdzUprawnienia(String klient, String dataOd, String dataDo) throws Exception {
+		return mockMvc.perform(get(klient + "/uprawnienia").param("od", dataOd).param("do", dataDo));
+	}
+
+	private ResultActions ustawBlokade(String klient, boolean zablokowany) throws Exception {
+		return mockMvc.perform(patch(klient + "/blokada")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"zablokowany\": %s}".formatted(zablokowany)));
+	}
+
+	private ResultActions edytuj(String klient, String email, String numerPrawaJazdy) throws Exception {
+		return mockMvc.perform(put(klient).contentType(MediaType.APPLICATION_JSON)
+				.content(daneKlienta(email, numerPrawaJazdy)));
+	}
+
+	private String zarejestruj(String email, String numerPrawaJazdy) throws Exception {
+		return wyslijRejestracje(email, numerPrawaJazdy)
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
+	}
+
 	private ResultActions wyslijRejestracje(String email, String numerPrawaJazdy) throws Exception {
-		String dane = """
+		return mockMvc.perform(post(SCIEZKA).contentType(MediaType.APPLICATION_JSON)
+				.content(daneKlienta(email, numerPrawaJazdy)));
+	}
+
+	private String daneKlienta(String email, String numerPrawaJazdy) {
+		return """
 				{
 				  "imie": "Ada",
 				  "nazwisko": "Przykladowa",
@@ -103,7 +230,6 @@ class KlientControllerIT {
 				  "prawoJazdyWazneDo": "2030-06-10"
 				}
 				""".formatted(email, numerPrawaJazdy);
-		return mockMvc.perform(post(SCIEZKA).contentType(MediaType.APPLICATION_JSON).content(dane));
 	}
 
 }
