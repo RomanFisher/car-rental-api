@@ -5,3 +5,7 @@
 `klienci/model/Klient.java` opisuje stan klienta i jego mapowanie na tabele `klienci.klient`.
 `klienci/repozytorium/KlientRepository.java` udostepnia operacje zapisu i odczytu klientow za posrednictwem Spring Data JPA.
 Dzieki temu zmiana sposobu wyszukiwania klientow moze pozostac w repozytorium, jesli nie zmienia sie model danych.
+
+`klienci/web/KlientController.java` prowadzi obsluge HTTP, a `klienci/serwis/KlientService.java`
+sprawdza spojnosc dat, zapisuje klienta i tlumaczy naruszenia unikalnosci na konflikty.
+Zmiana kodu odpowiedzi lub naglowka HTTP pozostaje w warstwie web.
