@@ -16,3 +16,9 @@ Zmiana kodu odpowiedzi lub naglowka HTTP pozostaje w warstwie web.
 `klienci/serwis/reguly/RegulaWynajmu.java` i zbiera ich powody odmowy.
 Nowa regula zarejestrowana jako komponent Spring jest dolaczana do listy
 bez zmiany kodu serwisu ani pozostalych regul.
+
+## Odwrocenie zaleznosci (D)
+
+`klienci/serwis/WeryfikacjaKlientowService.java` implementuje kontrakt
+`klienci/api/WeryfikacjaKlientow.java`. Modul wypozyczen moze sprawdzic
+uprawnienia klienta przez interfejs, bez zaleznosci od jego encji i repozytorium.

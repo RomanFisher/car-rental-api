@@ -2,9 +2,11 @@ package pl.wypozyczalnia.klienci.serwis;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.wypozyczalnia.klienci.model.Klient;
 import pl.wypozyczalnia.klienci.repozytorium.KlientRepository;
 import pl.wypozyczalnia.wspolne.blad.BrakZasobuException;
@@ -29,6 +31,39 @@ public class KlientService {
 		sprawdzDaty(dane);
 		Klient klient = new Klient(dane.imie(), dane.nazwisko(), dane.email(), dane.dataUrodzenia(),
 				dane.numerPrawaJazdy(), dane.prawoJazdyOd(), dane.prawoJazdyWazneDo());
+		return zapisz(klient);
+	}
+
+	@Transactional
+	public DaneKlienta edytuj(Long id, DaneRejestracjiKlienta dane) {
+		Klient klient = pobierzDoZmiany(id);
+		sprawdzDaty(dane);
+		klient.zmienDane(dane.imie(), dane.nazwisko(), dane.email(), dane.dataUrodzenia(),
+				dane.numerPrawaJazdy(), dane.prawoJazdyOd(), dane.prawoJazdyWazneDo());
+		return zapisz(klient);
+	}
+
+	@Transactional
+	public DaneKlienta ustawBlokade(Long id, boolean zablokowany) {
+		Klient klient = pobierzDoZmiany(id);
+		klient.ustawBlokade(zablokowany);
+		return odwzorujDane(klient);
+	}
+
+	public List<DaneKlienta> wyszukaj(String nazwisko) {
+		if (nazwisko.isBlank()) {
+			throw new NiepoprawneDaneException("Podaj nazwisko klienta.");
+		}
+		return repozytorium.findByNazwiskoIgnoreCaseOrderById(nazwisko.strip()).stream()
+				.map(this::odwzorujDane)
+				.toList();
+	}
+
+	private Klient pobierzDoZmiany(Long id) {
+		return repozytorium.znajdzDoZmiany(id).orElseThrow(() -> brakKlienta(id));
+	}
+
+	private DaneKlienta zapisz(Klient klient) {
 		try {
 			return odwzorujDane(repozytorium.saveAndFlush(klient));
 		} catch (DataIntegrityViolationException wyjatek) {
@@ -48,8 +83,11 @@ public class KlientService {
 	public DaneKlienta pobierz(Long id) {
 		return repozytorium.findById(id)
 				.map(this::odwzorujDane)
-				.orElseThrow(() -> new BrakZasobuException(
-						"Nie znaleziono klienta o identyfikatorze " + id + "."));
+				.orElseThrow(() -> brakKlienta(id));
+	}
+
+	private BrakZasobuException brakKlienta(Long id) {
+		return new BrakZasobuException("Nie znaleziono klienta o identyfikatorze " + id + ".");
 	}
 
 	private void sprawdzDaty(DaneRejestracjiKlienta dane) {
