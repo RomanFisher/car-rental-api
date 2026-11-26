@@ -24,11 +24,11 @@ funkcja    o-o-o    o-o-o-o    o-o--o
 
 Zasady:
 
-- jedna galaz = jedno male zadanie z listy, zwykle od kilku godzin do jednego dnia;
+- jedna galaz = jedno male zadanie z listy;
 - na galezi od 2 do 6 commitow, dodawanych w trakcie pracy, nie wszystkie na koncu;
 - Pull Request scalamy tylko opcja **Create a merge commit** (bez "Squash" i bez "Rebase");
 - po scaleniu nie usuwamy historii i nie uzywamy `git push --force`;
-- co najmniej jeden scalony Pull Request na osobe w kazdym dniu pracy.
+- kazda osoba scala swoje zadania na biezaco, a nie jednym duzym Pull Requestem na koniec.
 
 Rozpoczecie zadania:
 
@@ -64,7 +64,7 @@ git config user.email "twoj-adres-noreply@users.noreply.github.com"
 
 4. Autor nie scala wlasnego Pull Requestu bez zatwierdzenia.
 5. Scala sie tylko przy zielonym CI i po rozwiazaniu wszystkich uwag.
-6. Na Pull Request odpowiadamy najpozniej w ciagu kilku godzin w dniu pracy.
+6. Na Pull Request odpowiadamy mozliwie szybko, zeby nie blokowac autora.
 
 ## 5. Co sprawdza osoba zatwierdzajaca
 

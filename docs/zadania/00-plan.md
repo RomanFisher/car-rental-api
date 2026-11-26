@@ -67,19 +67,13 @@ Odpowiedzi bledow maja format `ProblemDetail`.
 | konflikt (duplikat, zajety termin, zly stan) | 409 |
 | dane poprawne, ale reguly nie pozwalaja | 422 |
 
-## Kolejnosc i terminy (4 dni)
+## Kolejnosc prac
 
-| Dzien | RomanFisher | Artsiom-Piatnitski | OleksandrPyrlyk |
-|---|---|---|---|
-| 1 | W0, W1 | F1, F2 | K1, K2 |
-| 2 | W2 | F3, F4 | K3, K4 |
-| 3 | W3, W4 | F5 | K5 |
-| 4 | W5, W6 i wydanie | F6 | K6 |
-
-Zaleznosci:
+Kazda osoba realizuje swoje zadania w kolejnosci numerow. Zaleznosci miedzy osobami:
 
 - W0 musi byc scalone jako pierwsze;
-- W3 wymaga F4 i K4 (implementacje interfejsow). Do tego czasu W1 i W2 powstaja niezaleznie.
+- W3 wymaga F4 i K4 (implementacje interfejsow). Do tego czasu W1 i W2 powstaja niezaleznie;
+- W5 wymaga gotowych modulow floty i klientow.
 
 ## Kryteria oceny a nasze zadania
 
