@@ -20,7 +20,7 @@ REST API wypozyczalni samochodow. Projekt koncowy: praca zespolowa w Git, czysty
 
 ## Podzial pracy
 
-| Osoba | Za co odpowiada | Zadania | Sprawdza Pull Requesty |
+| Osoba | Za co odpowiada | Zadania | Przeglada Pull Requesty od |
 |---|---|---|---|
 | [RomanFisher](https://github.com/RomanFisher) | modul wypozyczen, czesc wspolna (interfejsy, obsluga bledow), konfiguracja projektu i CI, dokument koncowy i wydanie | [W0-W6](docs/zadania/RomanFisher-wypozyczenia.md) | Artsiom-Piatnitski |
 | [Artsiom-Piatnitski](https://github.com/Artsiom-Piatnitski) | modul floty: kategorie, samochody, statusy, `KatalogSamochodow` | [F1-F6](docs/zadania/Artsiom-Piatnitski-flota.md) | OleksandrPyrlyk |
