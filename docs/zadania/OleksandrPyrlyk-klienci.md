@@ -1,6 +1,6 @@
 # Modul klienci (OleksandrPyrlyk)
 
-Pakiet: `pl.wypozyczalnia.klienci`. Schemat bazy: `klienci`. Sprawdza: Artsiom-Piatnitski.
+Pakiet: `pl.wypozyczalnia.klienci`. Schemat bazy: `klienci`. Sprawdza: s101749-droid.
 
 ## Dane
 

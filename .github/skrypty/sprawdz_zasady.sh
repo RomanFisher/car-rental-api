@@ -17,7 +17,7 @@ zglos() {
 
 modul_autora() {
 	case "$1" in
-		Artsiom-Piatnitski) echo "flota" ;;
+		s101749-droid) echo "flota" ;;
 		OleksandrPyrlyk) echo "klienci" ;;
 		*) echo "" ;;
 	esac
