@@ -14,9 +14,9 @@ REST API wypozyczalni samochodow. Projekt koncowy: praca zespolowa w Git, czysty
 
 | Modul | Zakres | Schemat danych |
 |---|---|---|
-| flota | samochody, kategorie, wyszukiwanie wolnych samochodow | `flota` |
+| flota | samochody i kategorie | `flota` |
 | klienci | rejestracja klientow, weryfikacja prawa jazdy | `klienci` |
-| wypozyczenia | rezerwacje, wydanie, zwrot, naliczanie ceny | `wypozyczenia` |
+| wypozyczenia | wolne samochody, rezerwacje, wydanie, zwrot, naliczanie ceny | `wypozyczenia` |
 
 ## Uruchomienie
 
@@ -29,10 +29,7 @@ docker compose up -d
 
 Swagger UI: `http://localhost:8080/swagger-ui.html`
 
-## Zasady pracy w zespole
+## Praca w zespole
 
-- galaz `main` zawiera dzialajaca wersje;
-- kazda zmiana powstaje na wlasnej galezi, np. `funkcja/rejestracja-klienta`;
-- do `main` trafia przez Pull Request po przejrzeniu przez inna osobe;
-- jeden commit to jedna zmiana, opisana po polsku (bez znakow diakrytycznych);
-- przed Pull Request: `./mvnw verify`.
+- zasady galezi, commitow i przegladu: [ZASADY_PRACY.md](ZASADY_PRACY.md)
+- podzial zadan i terminy: [docs/zadania/00-plan.md](docs/zadania/00-plan.md)
