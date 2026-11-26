@@ -98,6 +98,37 @@ Komentarz sprawdzajacego powinien byc merytoryczny: co poprawic i dlaczego. Samo
 - testy jednostkowe: `*Test`, integracyjne i funkcjonalne: `*IT`;
 - nazwy testow opisuja zachowanie: `nieMoznaZarezerwowacZajetegoSamochodu`.
 
+### Nazwy
+
+| Element | Zasada | Dobrze | Zle |
+|---|---|---|---|
+| klasa, rekord | rzeczownik, jedna odpowiedzialnosc | `RezerwacjaService` | `Manager`, `Utils` |
+| metoda | zaczyna sie od czasownika | `obliczCene`, `pobierzKlienta` | `cena`, `klient2` |
+| metoda logiczna | pytanie z odpowiedzia tak/nie | `czyZajety`, `mozeWynajac` | `status`, `flaga` |
+| zmienna i parametr | mowi, co zawiera | `dataZwrotu`, `stawkaDobowa` | `d`, `tmp`, `x1` |
+| lista | liczba mnoga | `powodyOdmowy` | `lista`, `dane` |
+| stala | `WIELKIE_LITERY`, zamiast liczb w kodzie | `MINIMALNY_WIEK` | `21` w warunku |
+
+Bez skrotow i bez slow, ktore po usunieciu polskich znakow maja dwa znaczenia (np. `zadanie` to "zadanie" albo "żądanie": dla zapytania HTTP uzywamy `zapytanie`).
+
+### Komentarze
+
+- najpierw popraw nazwy i wydziel metode, dopiero potem rozwaz komentarz;
+- komentarz wyjasnia **dlaczego** albo opisuje kontrakt miedzy modulami, nie powtarza kodu ani nazwy klasy;
+- bez zakomentowanego kodu, dziennika zmian i podpisow autorow (od tego jest Git);
+- komentarz musi byc aktualny: zmieniasz kod, popraw lub usun komentarz;
+- po polsku, bez znakow diakrytycznych.
+
+### SOLID przy przegladzie
+
+| Zasada | Pytanie sprawdzajacego |
+|---|---|
+| S | czy klasa ma tylko jeden powod do zmiany? |
+| O | czy nowy wariant (np. cena, regula) da sie dodac bez zmiany istniejacego kodu? |
+| L | czy kazda implementacja interfejsu dziala tam, gdzie oczekiwany jest interfejs? |
+| I | czy interfejs nie wymusza metod, ktorych uzytkownik nie potrzebuje? |
+| D | czy serwis zalezy od interfejsu i dostaje zaleznosci przez konstruktor? |
+
 ## 8. Wydanie
 
 1. `release/1.0.0` z `develop`: tylko poprawki i dokumentacja.
