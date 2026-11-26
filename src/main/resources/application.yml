@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: car-rental-api
+  datasource:
+    url: ${BAZA_URL:jdbc:postgresql://localhost:5433/wypozyczalnia}
+    username: ${BAZA_UZYTKOWNIK:wypozyczalnia}
+    password: ${BAZA_HASLO:wypozyczalnia}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
