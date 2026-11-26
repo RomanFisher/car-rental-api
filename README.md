@@ -18,6 +18,16 @@ REST API wypozyczalni samochodow. Projekt koncowy: praca zespolowa w Git, czysty
 | klienci | rejestracja klientow, weryfikacja prawa jazdy | `klienci` |
 | wypozyczenia | wolne samochody, rezerwacje, wydanie, zwrot, naliczanie ceny | `wypozyczenia` |
 
+## Podzial pracy
+
+| Osoba | Za co odpowiada | Zadania | Sprawdza Pull Requesty |
+|---|---|---|---|
+| [RomanFisher](https://github.com/RomanFisher) | modul wypozyczen, czesc wspolna (interfejsy, obsluga bledow), konfiguracja projektu i CI, dokument koncowy i wydanie | [W0-W6](docs/zadania/RomanFisher-wypozyczenia.md) | Artsiom-Piatnitski |
+| [Artsiom-Piatnitski](https://github.com/Artsiom-Piatnitski) | modul floty: kategorie, samochody, statusy, `KatalogSamochodow` | [F1-F6](docs/zadania/Artsiom-Piatnitski-flota.md) | OleksandrPyrlyk |
+| [OleksandrPyrlyk](https://github.com/OleksandrPyrlyk) | modul klientow: rejestracja, reguly wynajmu, `WeryfikacjaKlientow` | [K1-K6](docs/zadania/OleksandrPyrlyk-klienci.md) | RomanFisher |
+
+Kazda osoba przygotowuje dla swojego modulu: schemat danych, funkcje REST w warstwach Controller, Service i Repository, testy jednostkowe, integracyjne i funkcjonalne oraz opis zastosowanych zasad SOLID.
+
 ## Uruchomienie
 
 Pelna instrukcja: [INSTALACJA.md](INSTALACJA.md).
@@ -32,4 +42,4 @@ Swagger UI: `http://localhost:8080/swagger-ui.html`
 ## Praca w zespole
 
 - zasady galezi, commitow i przegladu: [ZASADY_PRACY.md](ZASADY_PRACY.md)
-- podzial zadan i terminy: [docs/zadania/00-plan.md](docs/zadania/00-plan.md)
+- plan, umowy miedzy modulami i kolejnosc prac: [docs/zadania/00-plan.md](docs/zadania/00-plan.md)
