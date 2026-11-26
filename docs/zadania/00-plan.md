@@ -54,7 +54,7 @@ public record WynikWeryfikacji(boolean klientIstnieje, List<String> powodyOdmowy
 }
 ```
 
-Zmiana interfejsu wymaga zgody wlasciciela modulu i osoby, ktora go uzywa.
+Zmiana interfejsu wymaga zgody wlasciciela modulu i osoby, ktora go uzywa. Pakiety `api` naleza do czesci wspolnej (patrz punkt 9 w `ZASADY_PRACY.md`).
 
 ## Wspolny format bledow
 
@@ -79,7 +79,7 @@ Kazda osoba realizuje swoje zadania w kolejnosci numerow. Zaleznosci miedzy osob
 
 | Kryterium | Gdzie to widac |
 |---|---|
-| historia commitow | male galezie i commity kazdej osoby |
+| historia commitow | galaz i commit kazdej osoby na kazde zadanie |
 | Pull Request | kazde zadanie to osobny Pull Request z przegladem |
 | SOLID | `docs/solid/`, strategie cen (W2), reguly wynajmu (K3) |
 | czysty kod | lista kontrolna w `ZASADY_PRACY.md` |

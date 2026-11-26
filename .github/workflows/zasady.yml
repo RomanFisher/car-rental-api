@@ -1,0 +1,33 @@
+name: Zasady zespolu
+
+# pull_request_target: GitHub bierze ten plik i skrypt z galezi domyslnej, a nie z Pull Requestu,
+# wiec autor nie moze zmienic zasad, ktore go sprawdzaja. Kodu z Pull Requestu nie wolno tu uruchamiac.
+on:
+  pull_request_target:
+    branches: [main, develop]
+    # edited: zmiana galezi docelowej tez musi uruchomic sprawdzenie od nowa
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  zasady:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Pobranie commitow Pull Requestu tylko do porownania
+        env:
+          NUMER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "pull/$NUMER/head"
+      - name: Zasady zespolu
+        env:
+          AUTOR: ${{ github.event.pull_request.user.login }}
+          WYSYLAJACY: ${{ github.actor }}
+          ZDARZENIE: ${{ github.event.action }}
+          GALAZ_DOCELOWA: ${{ github.base_ref }}
+          GALAZ_ZRODLOWA: ${{ github.head_ref }}
+          CZOLO: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/skrypty/sprawdz_zasady.sh "origin/$GALAZ_DOCELOWA" "$CZOLO"

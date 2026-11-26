@@ -15,6 +15,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Testy regul zespolu
+        run: bash .github/skrypty/test_zasad.sh
       - name: Testy jednostkowe i integracyjne
         run: ./mvnw -B verify
       - name: Raporty pokrycia

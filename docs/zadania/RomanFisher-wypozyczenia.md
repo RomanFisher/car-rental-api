@@ -33,7 +33,7 @@ Pakiet: `pl.wypozyczalnia.wypozyczenia`. Schemat bazy: `wypozyczenia`. Sprawdza:
 
 | Nr | Galaz | Zakres | Kryteria przyjecia |
 |---|---|---|---|
-| W0 | `funkcja/wspolne-interfejsy` | interfejsy z `00-plan.md`, obsluga bledow `ProblemDetail`, bean `Clock`, kolejnosc migracji Flyway | projekt sie buduje; test formatu bledu; pozostali moga zaczac prace |
+| W0 | `funkcja/w0-wspolne-interfejsy` | interfejsy z `00-plan.md`, obsluga bledow `ProblemDetail`, bean `Clock`, kolejnosc migracji Flyway | projekt sie buduje; test formatu bledu; pozostali moga zaczac prace |
 | W1 | `funkcja/wypozyczenia-schemat` | migracja, encja, repozytorium, zapytanie o nakladajace sie terminy | testy integracyjne zapytania: przed, po, w srodku, styk dat, anulowane |
 | W2 | `funkcja/wypozyczenia-ceny` | `StrategiaCeny` i implementacje, naliczanie kary | testy graniczne 6/7 i 29/30 dob oraz kara 0, 1 i wiele dni |
 | W3 | `funkcja/wypozyczenia-rezerwacja` | rezerwacja i wolne samochody przez interfejsy innych modulow | testy jednostkowe z atrapami interfejsow; 409 i 422 sprawdzone |

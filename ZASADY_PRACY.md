@@ -5,7 +5,7 @@
 | Galaz | Do czego sluzy | Kto zmienia |
 |---|---|---|
 | `main` | tylko wydane wersje, kazda z tagiem | wylacznie przez Pull Request z `release/*` |
-| `develop` | biezaca, dzialajaca wersja calego zespolu | wylacznie przez Pull Request |
+| `develop` | biezaca, dzialajaca wersja calego zespolu (galaz domyslna) | wylacznie przez Pull Request |
 | `funkcja/<modul>-<opis>` | jedna mala funkcja | autor galezi |
 | `poprawka/<modul>-<opis>` | poprawa bledu | autor galezi |
 | `release/<wersja>` | przygotowanie wydania | caly zespol |
@@ -71,7 +71,7 @@ Wzor opisu:
 F1: Dodaj schemat bazy i repozytoria floty
 
 Zmiany:
-- migracja V202611271000__utworz_schemat_floty.sql: tabele kategoria i samochod
+- migracja flota/V202611271000__utworz_schemat_floty.sql: tabele kategoria i samochod
 - encje Kategoria i Samochod, enum StatusSamochodu
 - repozytoria KategoriaRepository i SamochodRepository
 
@@ -108,7 +108,7 @@ git config user.email "twoj-adres-noreply@users.noreply.github.com"
 ## 5. Co sprawdza osoba zatwierdzajaca
 
 - [ ] zmiana odpowiada zadaniu i nie zawiera rzeczy spoza niego;
-- [ ] autor zmienil tylko swoj modul (wspolne pliki tylko po uzgodnieniu);
+- [ ] autor zmienil tylko swoj modul (pilnuje tego sprawdzenie `zasady`, patrz punkt 9);
 - [ ] warstwy: Controller bez logiki biznesowej, logika w Service, dostep do danych w Repository;
 - [ ] encje nie sa zwracane z Controllera, uzywane sa osobne DTO (rekordy);
 - [ ] nazwy klas, metod i zmiennych mowia, co robia; brak zakomentowanego kodu;
@@ -132,7 +132,7 @@ Komentarz sprawdzajacego powinien byc merytoryczny: co poprawic i dlaczego. Samo
 
 - nazwy po polsku bez znakow diakrytycznych; przyrostki techniczne po angielsku (`Controller`, `Service`, `Repository`);
 - pakiety modulu: `api`, `web`, `serwis`, `repozytorium`, `model`;
-- migracje Flyway: `V<rok><miesiac><dzien><godzina><minuta>__opis.sql`, np. `V202611271000__utworz_schemat_floty.sql`;
+- migracje Flyway w folderze modulu `src/main/resources/db/migration/<modul>/`, nazwa `V<rok><miesiac><dzien><godzina><minuta>__opis.sql`, np. `flota/V202611271000__utworz_schemat_floty.sql`;
 - scalonej migracji nie wolno zmieniac, dodaje sie nowa;
 - testy jednostkowe: `*Test`, integracyjne i funkcjonalne: `*IT`;
 - nazwy testow opisuja zachowanie: `nieMoznaZarezerwowacZajetegoSamochodu`.
@@ -174,3 +174,29 @@ Bez skrotow i bez slow, ktore po usunieciu polskich znakow maja dwa znaczenia (n
 2. Pull Request do `main`, zatwierdzony przez dwie osoby.
 3. Tag `v1.0.0` i wydanie na GitHub z plikiem `.jar`.
 4. Scalenie `main` z powrotem do `develop`.
+
+## 9. Granice modulow i automatyczne sprawdzanie
+
+Autorzy modulow zmieniaja tylko swoje pliki, zeby nikt nie nadpisal dzialajacego kodu innej osoby. Opiekun projektu (RomanFisher) odpowiada za calosc i moze zmieniac wszystkie pliki.
+
+| Kto | Jakie pliki moze zmieniac |
+|---|---|
+| Artsiom-Piatnitski | modul `flota`: kod i testy w `.../flota/`, `db/migration/flota/`, `src/test/resources/flota/`, `docs/solid/flota.md`, `docs/zrzuty/flota/` |
+| OleksandrPyrlyk | modul `klienci`: te same sciezki dla `klienci` |
+| RomanFisher | wszystkie pliki: prowadzi modul `wypozyczenia` i czesc wspolna, w razie potrzeby poprawia tez inne moduly |
+
+- Czesc wspolna to m.in. `pom.xml`, `application.yml`, `wspolne/`, pakiety `api` wszystkich modulow, `config/`, `.github/` i dokumenty zespolu.
+- Gdy potrzebujesz zmiany w czesci wspolnej albo w cudzym module, zaloz Issue i napisz, czego brakuje. Zmiane robi wlasciciel plikow.
+- Do galezi zadania wysyla commity tylko autor Pull Requestu. Sprawdzenie `zasady` wykrywa cudzy push przy aktualizacji Pull Requestu, ale nie przy jego otwarciu, dlatego sprawdzajacy patrzy tez na autora commita.
+
+Co jest sprawdzane automatycznie:
+
+| Sprawdzenie | Gdzie | Co pilnuje |
+|---|---|---|
+| `zasady` | GitHub, przy kazdym Pull Request | granice modulow, jeden commit, kod zadania i `Zadanie: #N` w opisie |
+| ArchUnit (`ArchitekturaTest`) | `./mvnw verify` | moduly rozmawiaja przez `api`, warstwy, wstrzykiwanie przez konstruktor, nazwy i pakiety klas |
+| Checkstyle (`config/checkstyle`) | `./mvnw verify` | nazwy, stale zamiast liczb, dlugosc metod i linii, zbedne importy, brak polskich znakow |
+
+Sprawdzenie `zasady` (`.github/workflows/zasady.yml`) GitHub uruchamia w wersji z galezi domyslnej `develop`, a nie z Pull Requestu. Zmiana zasad zaczyna wiec obowiazywac dopiero po zatwierdzeniu i scaleniu. Reguly skryptu testuje `.github/skrypty/test_zasad.sh` w zadaniu `testy`.
+
+Czerwone sprawdzenie poprawiamy w swoim kodzie. Nie wylaczamy regul i nie zmieniamy ich bez zgody calego zespolu.

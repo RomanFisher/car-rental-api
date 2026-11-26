@@ -12,6 +12,6 @@
 - [ ] galaz przeniesiona na aktualny `develop`
 - [ ] `./mvnw verify` przechodzi
 - [ ] sa testy nowej logiki, takze dla blednych danych
-- [ ] zmiany tylko w moim module (wspolne pliki uzgodnione)
+- [ ] zmiany tylko w moich plikach (punkt 9 w `ZASADY_PRACY.md`)
 - [ ] opis w Swaggerze jest aktualny
 - [ ] przyklad SOLID dopisany do `docs/solid/`
