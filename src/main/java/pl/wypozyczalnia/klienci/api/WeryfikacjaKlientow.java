@@ -7,6 +7,6 @@ import java.time.LocalDate;
  */
 public interface WeryfikacjaKlientow {
 
-	WynikWeryfikacji sprawdz(Long klientId, LocalDate od, LocalDate dataZwrotu);
+	WynikWeryfikacji sprawdz(Long klientId, LocalDate dataRozpoczecia, LocalDate dataZwrotu);
 
 }

@@ -66,34 +66,34 @@ class GlobalnaObslugaBledowTest {
 				.andExpect(jsonPath("$.bledy[0]").value("nazwa: nazwa jest wymagana"));
 	}
 
-	record Zadanie(@NotBlank(message = "nazwa jest wymagana") String nazwa) {
+	record FormularzTestowy(@NotBlank(message = "nazwa jest wymagana") String nazwa) {
 	}
 
 	@RestController
 	static class KontrolerTestowy {
 
 		@GetMapping("/niepoprawne")
-		void niepoprawne() {
+		void rzucNiepoprawneDane() {
 			throw new NiepoprawneDaneException("Zla data");
 		}
 
 		@GetMapping("/brak")
-		void brak() {
+		void rzucBrakZasobu() {
 			throw new BrakZasobuException("Nie ma takiego zasobu");
 		}
 
 		@GetMapping("/konflikt")
-		void konflikt() {
+		void rzucKonflikt() {
 			throw new KonfliktException("Termin zajety");
 		}
 
 		@GetMapping("/reguly")
-		void reguly() {
+		void rzucNaruszenieRegul() {
 			throw new NaruszenieRegulException("Odmowa", List.of("Za mlody", "Zablokowany"));
 		}
 
 		@PostMapping("/walidacja")
-		void walidacja(@Valid @RequestBody Zadanie zadanie) {
+		void przyjmijFormularz(@Valid @RequestBody FormularzTestowy formularz) {
 		}
 
 	}

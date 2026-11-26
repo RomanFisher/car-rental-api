@@ -10,6 +10,6 @@ public interface KatalogSamochodow {
 
 	Optional<DaneSamochodu> znajdz(Long samochodId);
 
-	List<DaneSamochodu> dostepneDoWynajmu();
+	List<DaneSamochodu> pobierzDostepneDoWynajmu();
 
 }

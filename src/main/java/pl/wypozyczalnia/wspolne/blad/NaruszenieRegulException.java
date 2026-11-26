@@ -2,7 +2,6 @@ package pl.wypozyczalnia.wspolne.blad;
 
 import java.util.List;
 
-/** Dane sa poprawne, ale reguly biznesowe nie pozwalaja na operacje (HTTP 422). */
 public class NaruszenieRegulException extends RuntimeException {
 
 	private final transient List<String> powody;

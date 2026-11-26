@@ -20,40 +20,40 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalnaObslugaBledow extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(NiepoprawneDaneException.class)
-	ProblemDetail niepoprawneDane(NiepoprawneDaneException wyjatek) {
-		return opis(HttpStatus.BAD_REQUEST, wyjatek);
+	ProblemDetail obsluzNiepoprawneDane(NiepoprawneDaneException wyjatek) {
+		return utworzProblem(HttpStatus.BAD_REQUEST, wyjatek);
 	}
 
 	@ExceptionHandler(BrakZasobuException.class)
-	ProblemDetail brakZasobu(BrakZasobuException wyjatek) {
-		return opis(HttpStatus.NOT_FOUND, wyjatek);
+	ProblemDetail obsluzBrakZasobu(BrakZasobuException wyjatek) {
+		return utworzProblem(HttpStatus.NOT_FOUND, wyjatek);
 	}
 
 	@ExceptionHandler(KonfliktException.class)
-	ProblemDetail konflikt(KonfliktException wyjatek) {
-		return opis(HttpStatus.CONFLICT, wyjatek);
+	ProblemDetail obsluzKonflikt(KonfliktException wyjatek) {
+		return utworzProblem(HttpStatus.CONFLICT, wyjatek);
 	}
 
 	@ExceptionHandler(NaruszenieRegulException.class)
-	ProblemDetail naruszenieRegul(NaruszenieRegulException wyjatek) {
-		ProblemDetail problem = opis(HttpStatus.UNPROCESSABLE_CONTENT, wyjatek);
+	ProblemDetail obsluzNaruszenieRegul(NaruszenieRegulException wyjatek) {
+		ProblemDetail problem = utworzProblem(HttpStatus.UNPROCESSABLE_CONTENT, wyjatek);
 		problem.setProperty("powody", wyjatek.getPowody());
 		return problem;
 	}
 
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException wyjatek,
-			HttpHeaders naglowki, HttpStatusCode status, WebRequest zadanie) {
+			HttpHeaders naglowki, HttpStatusCode status, WebRequest zapytanie) {
 		List<String> bledy = wyjatek.getBindingResult().getFieldErrors().stream()
-				.map(blad -> blad.getField() + ": " + blad.getDefaultMessage())
+				.map(bladPola -> bladPola.getField() + ": " + bladPola.getDefaultMessage())
 				.sorted()
 				.toList();
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Niepoprawne dane wejsciowe");
 		problem.setProperty("bledy", bledy);
-		return handleExceptionInternal(wyjatek, problem, naglowki, status, zadanie);
+		return handleExceptionInternal(wyjatek, problem, naglowki, status, zapytanie);
 	}
 
-	private ProblemDetail opis(HttpStatus status, RuntimeException wyjatek) {
+	private ProblemDetail utworzProblem(HttpStatus status, RuntimeException wyjatek) {
 		return ProblemDetail.forStatusAndDetail(status, wyjatek.getMessage());
 	}
 
