@@ -21,3 +21,17 @@ Serwisy dostaja `Clock` przez konstruktor zamiast pytac system o date, wiec regu
 `wspolne/blad/GlobalnaObslugaBledow.java`
 
 Zamiana wyjatkow na odpowiedzi HTTP jest w jednym miejscu. Kontrolery i serwisy nie buduja odpowiedzi o bledach.
+
+## Modul wypozyczenia
+
+### Pojedyncza odpowiedzialnosc (S)
+
+`wypozyczenia/model/Wypozyczenie.java`, `wypozyczenia/repozytorium/WypozyczenieRepository.java`, `wypozyczenia/model/StatusWypozyczenia.java`
+
+Encja opisuje stan wypozyczenia i jego mapowanie na tabele, repozytorium odpowiada tylko za zapis i wyszukiwanie. To, ktore statusy zajmuja samochod, jest zapisane w jednym miejscu, w `StatusWypozyczenia`.
+
+### Odwrocenie zaleznosci (D)
+
+`wypozyczenia/model/Wypozyczenie.java`
+
+Wypozyczenie przechowuje tylko `klientId` i `samochodId`, bez relacji do encji i kluczy obcych innych modulow. Dane o kliencie i samochodzie modul pobiera przez interfejsy z pakietow `api`.
