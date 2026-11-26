@@ -9,3 +9,10 @@ Dzieki temu zmiana sposobu wyszukiwania klientow moze pozostac w repozytorium, j
 `klienci/web/KlientController.java` prowadzi obsluge HTTP, a `klienci/serwis/KlientService.java`
 sprawdza spojnosc dat, zapisuje klienta i tlumaczy naruszenia unikalnosci na konflikty.
 Zmiana kodu odpowiedzi lub naglowka HTTP pozostaje w warstwie web.
+
+## Otwarte-zamkniete (O)
+
+`klienci/serwis/RegulyWynajmuService.java` dostaje liste implementacji
+`klienci/serwis/reguly/RegulaWynajmu.java` i zbiera ich powody odmowy.
+Nowa regula zarejestrowana jako komponent Spring jest dolaczana do listy
+bez zmiany kodu serwisu ani pozostalych regul.
