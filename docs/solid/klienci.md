@@ -10,6 +10,10 @@ Dzieki temu zmiana sposobu wyszukiwania klientow moze pozostac w repozytorium, j
 sprawdza spojnosc dat, zapisuje klienta i tlumaczy naruszenia unikalnosci na konflikty.
 Zmiana kodu odpowiedzi lub naglowka HTTP pozostaje w warstwie web.
 
+`klienci/serwis/KlientService.java` zmienia stan blokady, a
+`klienci/serwis/WeryfikacjaKlientowService.java` odczytuje klienta i przekazuje go do regul.
+Zmiana sposobu blokowania nie wymaga zmian w serwisie weryfikacji.
+
 ## Otwarte-zamkniete (O)
 
 `klienci/serwis/RegulyWynajmuService.java` dostaje liste implementacji
