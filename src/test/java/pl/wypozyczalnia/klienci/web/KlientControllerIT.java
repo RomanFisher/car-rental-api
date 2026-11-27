@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -190,6 +192,20 @@ class KlientControllerIT {
 		String klient = zarejestruj("termin@example.test", "TEST-012");
 
 		sprawdzUprawnienia(klient, "2029-01-01", "2029-01-01").andExpect(status().isBadRequest());
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+			"-999999999-01-01, 2030-06-10",
+			"1995-04-12, +999999999-01-01"
+	})
+	void dataSpozaZakresuBazyDaje400(String dataUrodzenia, String waznosc) throws Exception {
+		mockMvc.perform(post(SCIEZKA).contentType(MediaType.APPLICATION_JSON).content("""
+				{"imie":"Ada","nazwisko":"Przykladowa","email":"zakres@example.test",
+				"dataUrodzenia":"%s","numerPrawaJazdy":"TEST-ZAKRES",
+				"prawoJazdyOd":"2015-06-10","prawoJazdyWazneDo":"%s"}
+				""".formatted(dataUrodzenia, waznosc)))
+				.andExpect(status().isBadRequest());
 	}
 
 	private ResultActions sprawdzUprawnienia(String klient, String dataOd, String dataDo) throws Exception {

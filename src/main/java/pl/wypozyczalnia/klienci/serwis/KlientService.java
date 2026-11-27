@@ -16,6 +16,9 @@ import pl.wypozyczalnia.wspolne.blad.NiepoprawneDaneException;
 @Service
 public class KlientService {
 
+	// daty spoza tego zakresu baza odrzuca bledem, wiec trzeba je zatrzymac wczesniej
+	private static final LocalDate NAJWCZESNIEJSZE_URODZENIE = LocalDate.of(1900, 1, 1);
+	private static final LocalDate NAJPOZNIEJSZA_WAZNOSC = LocalDate.of(9999, 12, 31);
 	private static final String UNIKALNY_EMAIL = "uq_klient_email";
 	private static final String UNIKALNY_NUMER_PRAWA_JAZDY = "uq_klient_numer_prawa_jazdy";
 
@@ -90,7 +93,19 @@ public class KlientService {
 		return new BrakZasobuException("Nie znaleziono klienta o identyfikatorze " + id + ".");
 	}
 
+	private void sprawdzZakresDat(DaneRejestracjiKlienta dane) {
+		if (dane.dataUrodzenia().isBefore(NAJWCZESNIEJSZE_URODZENIE)) {
+			throw new NiepoprawneDaneException("Data urodzenia nie moze byc wczesniejsza niz "
+					+ NAJWCZESNIEJSZE_URODZENIE + ".");
+		}
+		if (dane.prawoJazdyWazneDo().isAfter(NAJPOZNIEJSZA_WAZNOSC)) {
+			throw new NiepoprawneDaneException("Data waznosci prawa jazdy nie moze byc pozniejsza niz "
+					+ NAJPOZNIEJSZA_WAZNOSC + ".");
+		}
+	}
+
 	private void sprawdzDaty(DaneRejestracjiKlienta dane) {
+		sprawdzZakresDat(dane);
 		LocalDate dzisiaj = LocalDate.now(zegar);
 		if (!dane.dataUrodzenia().isBefore(dzisiaj)) {
 			throw new NiepoprawneDaneException("Data urodzenia musi byc w przeszlosci.");

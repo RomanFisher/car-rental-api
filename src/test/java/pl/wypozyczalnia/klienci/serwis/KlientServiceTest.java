@@ -1,14 +1,18 @@
 package pl.wypozyczalnia.klienci.serwis;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
+import pl.wypozyczalnia.klienci.model.Klient;
 import pl.wypozyczalnia.klienci.repozytorium.KlientRepository;
 import pl.wypozyczalnia.wspolne.blad.NiepoprawneDaneException;
 
@@ -58,6 +62,36 @@ class KlientServiceTest {
 				.isInstanceOf(NiepoprawneDaneException.class)
 				.hasMessageContaining("Data wydania");
 		verifyNoInteractions(repozytorium);
+	}
+
+	@Test
+	void odrzucaDateUrodzeniaSprzedRoku1900() {
+		DaneRejestracjiKlienta dane = noweDane(
+				LocalDate.of(1899, 12, 31), LocalDate.of(2015, 3, 1), LocalDate.of(2035, 3, 1));
+
+		assertThatThrownBy(() -> serwis.zarejestruj(dane))
+				.isInstanceOf(NiepoprawneDaneException.class)
+				.hasMessageContaining("Data urodzenia");
+		verifyNoInteractions(repozytorium);
+	}
+
+	@Test
+	void odrzucaWaznoscPoRoku9999() {
+		DaneRejestracjiKlienta dane = noweDane(LocalDate.of(2015, 3, 1), LocalDate.of(10000, 1, 1));
+
+		assertThatThrownBy(() -> serwis.zarejestruj(dane))
+				.isInstanceOf(NiepoprawneDaneException.class)
+				.hasMessageContaining("Data waznosci");
+		verifyNoInteractions(repozytorium);
+	}
+
+	@Test
+	void przyjmujeDatyNaGranicachZakresu() {
+		when(repozytorium.saveAndFlush(any(Klient.class))).thenAnswer(wywolanie -> wywolanie.getArgument(0));
+		DaneRejestracjiKlienta dane = noweDane(
+				LocalDate.of(1900, 1, 1), LocalDate.of(2015, 3, 1), LocalDate.of(9999, 12, 31));
+
+		assertThatCode(() -> serwis.zarejestruj(dane)).doesNotThrowAnyException();
 	}
 
 	private DaneRejestracjiKlienta noweDane(LocalDate dataWydania, LocalDate dataWaznosci) {
