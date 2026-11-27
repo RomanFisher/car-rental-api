@@ -10,9 +10,9 @@ public interface SamochodRepository extends JpaRepository<Samochod, Long> {
 
 	boolean existsByNumerRejestracyjny(String numerRejestracyjny);
 
-	List<Samochod> findByKategoriaId(Long kategoriaId);
+	List<Samochod> findByKategoriaIdOrderById(Long kategoriaId);
 
-	List<Samochod> findByStatus(StatusSamochodu status);
+	List<Samochod> findByStatusOrderById(StatusSamochodu status);
 
-	List<Samochod> findByKategoriaIdAndStatus(Long kategoriaId, StatusSamochodu status);
+	List<Samochod> findByKategoriaIdAndStatusOrderById(Long kategoriaId, StatusSamochodu status);
 }

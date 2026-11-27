@@ -112,14 +112,16 @@ class SamochodRepositoryIT {
 		Samochod samochod = samochodRepository.saveAndFlush(
 				new Samochod("LU12345", "Toyota", "Corolla", 2024, kategoria));
 
-		assertThat(samochodRepository.findByKategoriaId(kategoria.getId())).containsExactly(samochod);
-		assertThat(samochodRepository.findByKategoriaId(premium.getId())).isEmpty();
-		assertThat(samochodRepository.findByStatus(StatusSamochodu.DOSTEPNY)).contains(samochod);
-		assertThat(samochodRepository.findByKategoriaIdAndStatus(
+		assertThat(samochodRepository.findByKategoriaIdOrderById(kategoria.getId()))
+				.containsExactly(samochod);
+		assertThat(samochodRepository.findByKategoriaIdOrderById(premium.getId())).isEmpty();
+		assertThat(samochodRepository.findByStatusOrderById(StatusSamochodu.DOSTEPNY))
+				.contains(samochod);
+		assertThat(samochodRepository.findByKategoriaIdAndStatusOrderById(
 				kategoria.getId(), StatusSamochodu.DOSTEPNY)).containsExactly(samochod);
-		assertThat(samochodRepository.findByKategoriaIdAndStatus(
+		assertThat(samochodRepository.findByKategoriaIdAndStatusOrderById(
 				kategoria.getId(), StatusSamochodu.WYCOFANY)).isEmpty();
-		assertThat(samochodRepository.findByKategoriaIdAndStatus(
+		assertThat(samochodRepository.findByKategoriaIdAndStatusOrderById(
 				premium.getId(), StatusSamochodu.DOSTEPNY)).isEmpty();
 	}
 
