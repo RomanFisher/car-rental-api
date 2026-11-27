@@ -27,3 +27,19 @@ zmieniac te elementy niezaleznie od siebie.
 `repozytorium/KategoriaRepository.java`. Spring Data JPA dostarcza implementacje
 w aplikacji, a `KategoriaServiceTest` podstawia atrape repozytorium. Dzieki temu
 testy sprawdzaja logike serwisu bez uruchamiania bazy danych.
+
+
+## F3 - Dodawanie, pobieranie i filtrowanie samochodow
+
+### S - Single Responsibility Principle
+
+`web/SamochodController.java` obsluguje HTTP, a
+`serwis/SamochodService.java` sprawdza rok produkcji i wybiera sposob
+pobrania samochodow. Zmiana zakresu lat dotyczy serwisu niezaleznie
+od sposobu zwracania odpowiedzi HTTP.
+
+### D - Dependency Inversion Principle
+
+`serwis/SamochodService.java` przyjmuje `Clock` przez konstruktor.
+Aplikacja uzywa zegara z konfiguracji, a `SamochodServiceTest` uzywa
+zegara stalego do sprawdzania granic lat niezaleznie od daty uruchomienia.
