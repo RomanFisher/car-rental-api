@@ -8,6 +8,10 @@ spring:
   flyway:
     # migracje z rownoleglych galezi moga miec starsza date niz juz wykonane
     out-of-order: true
+  jackson:
+    deserialization:
+      # bez tego 2024.7 w polu liczby calkowitej byloby po cichu obciete do 2024
+      accept-float-as-int: false
   jpa:
     open-in-view: false
     hibernate:
