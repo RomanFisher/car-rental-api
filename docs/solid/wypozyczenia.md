@@ -48,6 +48,10 @@ Wypozyczenie przechowuje tylko `klientId` i `samochodId`, bez relacji do encji i
 
 Serwis dostaje przez konstruktor interfejsy `KatalogSamochodow` i `WeryfikacjaKlientow`, wiec nie zna klas floty ani klientow. `RezerwacjaServiceTest` podstawia atrapy i sprawdza wszystkie odmowy bez bazy danych.
 
+`ScenariuszWypozyczalniIT`
+
+Serwisy dostaja `Clock` przez konstruktor, dlatego test calej aplikacji moze przesunac date i sprawdzic spozniony zwrot bez zmian w kodzie produkcyjnym.
+
 ### Otwarte-zamkniete (O)
 
 `wypozyczenia/serwis/cena/StrategiaCeny.java`, `wypozyczenia/serwis/cena/KalkulatorCeny.java`
