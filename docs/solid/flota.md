@@ -58,3 +58,13 @@ zapisu, aby jednoczesne zadania zmiany statusu nie ominely tej reguly.
 `serwis/KatalogSamochodowService.java` implementuje tylko operacje odczytu
 z `api/KatalogSamochodow.java`. Modul wypozyczen moze sprawdzic dostepnosc
 i stawke dobowa bez zaleznosci od operacji zmiany statusu.
+
+## F5 - Test funkcjonalny floty
+
+### S - Single Responsibility Principle
+
+`web/KategoriaController.java` i `web/SamochodController.java` obsluguja
+osobne zasoby HTTP. `web/ScenariuszFlotyIT.java` laczy ich operacje przez
+HTTP i sprawdza cykl zycia samochodu. Regula wycofania pozostaje w
+`model/Samochod.java`, a scenariusz sprawdza jej skutek przez odpowiedz
+409 i ponowny odczyt statusu.
