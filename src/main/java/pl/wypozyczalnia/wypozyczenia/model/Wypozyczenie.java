@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import pl.wypozyczalnia.wspolne.blad.KonfliktException;
 
 @Entity
 @Table(schema = "wypozyczenia", name = "wypozyczenie")
@@ -42,7 +43,7 @@ public class Wypozyczenie {
 	@Column(name = "cena_planowana", nullable = false, precision = 10, scale = 2)
 	private BigDecimal cenaPlanowana;
 
-	@Column(nullable = false, precision = 10, scale = 2)
+	@Column(nullable = false, precision = 19, scale = 2)
 	private BigDecimal kara;
 
 	@Column(nullable = false)
@@ -62,6 +63,35 @@ public class Wypozyczenie {
 		this.utworzono = utworzono;
 		this.status = StatusWypozyczenia.REZERWACJA;
 		this.kara = BigDecimal.ZERO.setScale(2);
+	}
+
+	/** Samochod wydaje sie w trakcie zarezerwowanego terminu, przed dniem zwrotu. */
+	public void wydaj(LocalDate dzisiaj) {
+		wymagajStatusu(StatusWypozyczenia.REZERWACJA);
+		if (dzisiaj.isBefore(dataOd) || !dzisiaj.isBefore(dataDo)) {
+			throw new KonfliktException(
+					"Samochod mozna wydac od " + dataOd + " do dnia przed " + dataDo + ".");
+		}
+		status = StatusWypozyczenia.WYDANE;
+	}
+
+	public void zwroc(LocalDate dzienZwrotu, BigDecimal naliczonaKara) {
+		wymagajStatusu(StatusWypozyczenia.WYDANE);
+		status = StatusWypozyczenia.ZAKONCZONE;
+		dataZwrotu = dzienZwrotu;
+		kara = naliczonaKara;
+	}
+
+	public void anuluj() {
+		wymagajStatusu(StatusWypozyczenia.REZERWACJA);
+		status = StatusWypozyczenia.ANULOWANE;
+	}
+
+	private void wymagajStatusu(StatusWypozyczenia wymagany) {
+		if (status != wymagany) {
+			throw new KonfliktException(
+					"Operacja niedozwolona dla wypozyczenia w statusie " + status + ".");
+		}
 	}
 
 	public Long getId() {
