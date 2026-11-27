@@ -1,6 +1,7 @@
 package pl.wypozyczalnia.flota.web;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -33,8 +34,11 @@ public class KategoriaController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	@Operation(summary = "Dodaj kategorie samochodow")
-	@ApiResponse(responseCode = "201", description = "Kategoria zostala dodana")
+	@Operation(summary = "Dodaj kategorie samochodow",
+			description = "Zapisuje kategorie ze stawka dobowa i zwraca jej identyfikator.")
+	@ApiResponse(responseCode = "201", description = "Kategoria zostala dodana",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+					schema = @Schema(implementation = DaneKategorii.class)))
 	@ApiResponse(responseCode = "400", description = "Niepoprawna nazwa lub stawka dobowa",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
 					schema = @Schema(implementation = ProblemDetail.class)))
@@ -46,8 +50,11 @@ public class KategoriaController {
 	}
 
 	@GetMapping
-	@Operation(summary = "Pobierz wszystkie kategorie samochodow")
-	@ApiResponse(responseCode = "200", description = "Lista kategorii")
+	@Operation(summary = "Pobierz wszystkie kategorie samochodow",
+			description = "Zwraca kategorie w kolejnosci identyfikatorow. Brak kategorii daje pusta liste.")
+	@ApiResponse(responseCode = "200", description = "Lista kategorii",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+					array = @ArraySchema(schema = @Schema(implementation = DaneKategorii.class))))
 	public List<DaneKategorii> pobierzWszystkie() {
 		return serwis.pobierzWszystkie();
 	}

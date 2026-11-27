@@ -235,6 +235,24 @@ class SamochodControllerIT {
 						""".formatted(status)));
 	}
 
+	@Test
+	void dokumentujeLocationFiltryIBladZmianyStatusu() throws Exception {
+		String lista = "$.paths['/api/samochody']";
+		String zmiana = "$.paths['/api/samochody/{id}/status'].patch";
+		String problem = zmiana + ".responses['409'].content['application/problem+json']";
+
+		mvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath(lista + ".post.responses['201'].headers.Location.schema.example")
+						.value("/api/samochody/1"))
+				.andExpect(jsonPath(lista + ".get.parameters[?(@.name == 'kategoriaId')]").isNotEmpty())
+				.andExpect(jsonPath(lista + ".get.parameters[?(@.name == 'status')]").isNotEmpty())
+				.andExpect(jsonPath(problem + ".schema['$ref']")
+						.value("#/components/schemas/ProblemDetail"))
+				.andExpect(jsonPath(problem + ".examples['Samochod wycofany'].value.status")
+						.value(409));
+	}
+
 	private void sprawdzKolejnosc(MockHttpServletRequestBuilder zapytanie) throws Exception {
 		mvc.perform(zapytanie)
 				.andExpect(status().isOk())
