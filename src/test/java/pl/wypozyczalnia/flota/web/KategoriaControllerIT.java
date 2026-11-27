@@ -91,6 +91,21 @@ class KategoriaControllerIT {
 				.andExpect(jsonPath("$.detail").value("Kategoria o tej nazwie juz istnieje."));
 	}
 
+	@Test
+	void dokumentujeDodawanieIListeKategorii() throws Exception {
+		String operacje = "$.paths['/api/kategorie']";
+		String json = ".content['application/json'].schema";
+
+		mvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath(operacje + ".post.responses['201']" + json + "['$ref']")
+						.value("#/components/schemas/DaneKategorii"))
+				.andExpect(jsonPath(operacje + ".get.responses['200']" + json + ".items['$ref']")
+						.value("#/components/schemas/DaneKategorii"))
+				.andExpect(jsonPath("$.components.schemas.DaneNowejKategorii.properties.nazwa.example")
+						.value("Ekonomiczna"));
+	}
+
 	private ResultActions dodaj(String dane) throws Exception {
 		return mvc.perform(post(SCIEZKA).contentType(MediaType.APPLICATION_JSON).content(dane));
 	}
