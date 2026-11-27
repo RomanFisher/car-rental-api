@@ -43,3 +43,18 @@ od sposobu zwracania odpowiedzi HTTP.
 `serwis/SamochodService.java` przyjmuje `Clock` przez konstruktor.
 Aplikacja uzywa zegara z konfiguracji, a `SamochodServiceTest` uzywa
 zegara stalego do sprawdzania granic lat niezaleznie od daty uruchomienia.
+
+
+## F4 - Zmiana statusu i katalog samochodow
+
+### S - Single Responsibility Principle
+
+`model/Samochod.java` pilnuje, aby wycofany samochod zachowal swoj status.
+`serwis/SamochodService.java` zarzadza transakcja i pobiera samochod z blokada
+zapisu, aby jednoczesne zadania zmiany statusu nie ominely tej reguly.
+
+### I - Interface Segregation Principle
+
+`serwis/KatalogSamochodowService.java` implementuje tylko operacje odczytu
+z `api/KatalogSamochodow.java`. Modul wypozyczen moze sprawdzic dostepnosc
+i stawke dobowa bez zaleznosci od operacji zmiany statusu.

@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import pl.wypozyczalnia.wspolne.blad.KonfliktException;
 
 @Entity
 @Table(name = "samochod", schema = "flota")
@@ -55,6 +56,13 @@ public class Samochod {
 		this.rokProdukcji = rokProdukcji;
 		this.kategoria = kategoria;
 		this.status = StatusSamochodu.DOSTEPNY;
+	}
+
+	public void zmienStatus(StatusSamochodu nowyStatus) {
+		if (status == StatusSamochodu.WYCOFANY && nowyStatus != StatusSamochodu.WYCOFANY) {
+			throw new KonfliktException("Nie mozna zmienic statusu wycofanego samochodu.");
+		}
+		this.status = nowyStatus;
 	}
 
 	public Long getId() {
