@@ -10,13 +10,16 @@
 	</parent>
 	<groupId>pl.wypozyczalnia</groupId>
 	<artifactId>car-rental-api</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name>car-rental-api</name>
 	<description>Wypozyczalnia samochodow REST API</description>
 	<properties>
 		<java.version>21</java.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<springdoc.version>3.2.1</springdoc.version>
+		<archunit.version>1.5.1</archunit.version>
+		<checkstyle.version>14.3.0</checkstyle.version>
+		<checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -85,6 +88,12 @@
 			<artifactId>testcontainers-postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>${archunit.version}</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -92,6 +101,34 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>${checkstyle-plugin.version}</version>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>${checkstyle.version}</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<configLocation>config/checkstyle/checkstyle.xml</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+					<includeTestResources>true</includeTestResources>
+					<resourceIncludes>**/*.sql,**/*.yml,**/*.properties</resourceIncludes>
+					<consoleOutput>true</consoleOutput>
+				</configuration>
+				<executions>
+					<execution>
+						<id>zasady-stylu</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

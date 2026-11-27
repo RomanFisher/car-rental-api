@@ -53,6 +53,12 @@ mvnw.cmd spring-boot:run
 
 Aplikacja dziala pod adresem `http://localhost:8080`.
 
+Zamiast Mavena mozna uruchomic plik `.jar` z wydania na GitHub (nadal potrzebna jest baza z kroku 3):
+
+```bash
+java -jar car-rental-api-1.0.0.jar
+```
+
 ## 5. Sprawdzenie dzialania
 
 Projekt nie ma wlasnego interfejsu graficznego. Do prezentacji i recznego sprawdzania sluzy Swagger UI:
