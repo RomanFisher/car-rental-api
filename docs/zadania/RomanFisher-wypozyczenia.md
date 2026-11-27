@@ -30,6 +30,8 @@ Pakiet: `pl.wypozyczalnia.wypozyczenia`. Schemat bazy: `wypozyczenia`. Sprawdza:
 - cena: do 6 dob stawka dobowa, od 7 dob rabat 10%, od 30 dob rabat 20%;
 - kara za spoznienie: 150% stawki dobowej za kazdy dzien po `data_do`;
 - przejscia: `REZERWACJA` -> `WYDANE` -> `ZAKONCZONE`; `REZERWACJA` -> `ANULOWANE`; inne to 409;
+- samochod wydaje sie od `data_od` do dnia przed `data_do`, tylko gdy jest dostepny we flocie i zostal zwrocony po poprzednim wypozyczeniu (inaczej 409);
+- data zwrotu to dzien przyjecia samochodu, a kara liczona jest wedlug aktualnej stawki dobowej;
 - kwoty jako `BigDecimal` z dwoma miejscami.
 
 ## Zadania

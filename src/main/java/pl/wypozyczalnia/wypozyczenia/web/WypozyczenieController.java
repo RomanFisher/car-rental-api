@@ -31,7 +31,7 @@ import pl.wypozyczalnia.wypozyczenia.serwis.WypozyczenieService;
 
 @RestController
 @RequestMapping(WypozyczenieController.SCIEZKA)
-@Tag(name = "Wypozyczenia", description = "Wolne samochody i rezerwacje.")
+@Tag(name = "Wypozyczenia", description = "Wolne samochody, rezerwacje i lista wypozyczen klienta.")
 public class WypozyczenieController {
 
 	static final String SCIEZKA = "/api/wypozyczenia";
@@ -68,8 +68,21 @@ public class WypozyczenieController {
 		return ResponseEntity.created(URI.create(SCIEZKA + "/" + wypozyczenie.id())).body(wypozyczenie);
 	}
 
+	@GetMapping
+	@Operation(summary = "Pobierz wypozyczenia klienta",
+			description = "W kolejnosci zapisu, we wszystkich statusach. Brak wypozyczen daje pusta liste.")
+	@ApiResponse(responseCode = "200", description = "Lista wypozyczen")
+	@ApiResponse(responseCode = "400", description = "Brak lub niepoprawny identyfikator klienta",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	public List<DaneWypozyczenia> pobierzDlaKlienta(
+			@Parameter(description = "Identyfikator klienta", example = "1") @RequestParam Long klientId) {
+		return wypozyczenia.pobierzDlaKlienta(klientId);
+	}
+
 	@GetMapping("/{id}")
-	@Operation(summary = "Pobierz wypozyczenie po identyfikatorze")
+	@Operation(summary = "Pobierz wypozyczenie po identyfikatorze",
+			description = "Zwraca termin, status, cene planowana, date zwrotu i kare.")
 	@ApiResponse(responseCode = "200", description = "Dane wypozyczenia")
 	@ApiResponse(responseCode = "404", description = "Nie znaleziono wypozyczenia",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
@@ -79,7 +92,8 @@ public class WypozyczenieController {
 	}
 
 	@GetMapping("/wolne-samochody")
-	@Operation(summary = "Pobierz samochody wolne w terminie")
+	@Operation(summary = "Pobierz samochody wolne w terminie",
+			description = "Pomija samochody w serwisie, wycofane, zarezerwowane w terminie i niezwrocone.")
 	@ApiResponse(responseCode = "200", description = "Lista wolnych samochodow")
 	@ApiResponse(responseCode = "400", description = "Brak daty lub niepoprawny termin",
 			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,

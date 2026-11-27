@@ -34,6 +34,10 @@ Encja opisuje stan wypozyczenia i jego mapowanie na tabele, repozytorium odpowia
 
 Rezerwowanie, ustalanie wolnych samochodow i odczyt wypozyczen to osobne klasy. Zmiana reguly zajetosci dotyczy tylko `DostepnoscService` i zapytania w repozytorium.
 
+`wypozyczenia/model/Wypozyczenie.java`, `wypozyczenia/serwis/ObslugaWypozyczeniaService.java`
+
+Dozwolone przejscia statusow pilnuje encja, a serwis tylko laczy je z danymi floty, kalkulatorem kary i transakcja. Wydanie, zwrot i anulowanie maja tez osobny kontroler.
+
 ### Odwrocenie zaleznosci (D)
 
 `wypozyczenia/model/Wypozyczenie.java`
