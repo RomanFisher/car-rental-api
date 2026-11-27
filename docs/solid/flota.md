@@ -1,0 +1,19 @@
+# SOLID - modul flota
+
+## F1 - Schemat bazy danych, encje i repozytoria
+
+### S - Single Responsibility Principle
+
+Pliki:
+- `model/Kategoria.java`
+- `model/Samochod.java`
+- `model/StatusSamochodu.java`
+- `repozytorium/KategoriaRepository.java`
+- `repozytorium/SamochodRepository.java`
+
+Encje Kategoria i Samochod reprezentuja dane domenowe.
+StatusSamochodu definiuje dozwolone statusy samochodu.
+Repozytoria odpowiadaja za dostep do bazy danych.
+
+Rozdzielenie modelu danych od dostepu do bazy pozwala
+zmieniac te elementy niezaleznie od siebie.
