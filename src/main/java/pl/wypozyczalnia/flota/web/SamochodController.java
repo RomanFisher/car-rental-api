@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,7 +26,7 @@ import pl.wypozyczalnia.flota.serwis.SamochodService;
 
 @RestController
 @RequestMapping(SamochodController.SCIEZKA)
-@Tag(name = "Samochody", description = "Dodawanie, odczyt i filtrowanie samochodow floty.")
+@Tag(name = "Samochody", description = "Dodawanie, filtrowanie i zmiana statusu samochodow floty.")
 public class SamochodController {
 
 	static final String SCIEZKA = "/api/samochody";
@@ -61,6 +62,23 @@ public class SamochodController {
 					schema = @Schema(implementation = ProblemDetail.class)))
 	public DaneSamochoduFloty pobierz(@PathVariable Long id) {
 		return serwis.pobierz(id);
+	}
+
+	@PatchMapping("/{id}/status")
+	@Operation(summary = "Zmien status samochodu",
+			description = "Status WYCOFANY nie pozwala na przejscie do innego statusu.")
+	@ApiResponse(responseCode = "200", description = "Dane samochodu po zmianie statusu")
+	@ApiResponse(responseCode = "400", description = "Brak statusu lub nieznany status",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "404", description = "Nie znaleziono samochodu",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "409", description = "Samochod zostal wycofany",
+			content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+					schema = @Schema(implementation = ProblemDetail.class)))
+	public DaneSamochoduFloty zmienStatus(@PathVariable Long id, @Valid @RequestBody ZmianaStatusuSamochodu dane) {
+		return serwis.zmienStatus(id, dane.status());
 	}
 
 	@GetMapping

@@ -3,10 +3,12 @@ package pl.wypozyczalnia.flota.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,6 +45,9 @@ class SamochodControllerIT {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private EntityManager entityManager;
 
 	@Test
 	void dodajeSamochodIPobieraGoPrzezLocation() throws Exception {
@@ -177,6 +182,57 @@ class SamochodControllerIT {
 	@Test
 	void odrzucaNieznanyStatusFiltra() throws Exception {
 		mvc.perform(get(SCIEZKA).param("status", "NIEZNANY")).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void zmieniaStatusIZapisujeGoWBazie() throws Exception {
+		String lokalizacja = dodaj("F4-HTTP-01", dodajKategorie("Zmiana statusu F4"))
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
+
+		ustawStatus(lokalizacja, "W_SERWISIE")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("W_SERWISIE"));
+		entityManager.flush();
+		entityManager.clear();
+
+		mvc.perform(get(lokalizacja))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("W_SERWISIE"));
+	}
+
+	@Test
+	void zwracaKonfliktDlaZmianyStatusuWycofanegoSamochodu() throws Exception {
+		String lokalizacja = dodaj("F4-HTTP-02", dodajKategorie("Wycofany F4"))
+				.andExpect(status().isCreated())
+				.andReturn().getResponse().getHeader(HttpHeaders.LOCATION);
+
+		ustawStatus(lokalizacja, "WYCOFANY").andExpect(status().isOk());
+		ustawStatus(lokalizacja, "WYCOFANY").andExpect(status().isOk());
+		ustawStatus(lokalizacja, "DOSTEPNY")
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.detail")
+						.value("Nie mozna zmienic statusu wycofanego samochodu."));
+	}
+
+	@Test
+	void zwracaBrakSamochoduPrzyZmianieStatusu() throws Exception {
+		ustawStatus(SCIEZKA + "/" + Long.MAX_VALUE, "W_SERWISIE").andExpect(status().isNotFound());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"{}", "{\"status\":\"NIEZNANY\"}"})
+	void odrzucaNiepoprawnyStatus(String dane) throws Exception {
+		mvc.perform(patch(SCIEZKA + "/{id}/status", Long.MAX_VALUE)
+				.contentType(MediaType.APPLICATION_JSON).content(dane))
+				.andExpect(status().isBadRequest());
+	}
+
+	private ResultActions ustawStatus(String lokalizacja, String status) throws Exception {
+		return mvc.perform(patch(lokalizacja + "/status").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"status":"%s"}
+						""".formatted(status)));
 	}
 
 	private void sprawdzKolejnosc(MockHttpServletRequestBuilder zapytanie) throws Exception {
