@@ -7,6 +7,7 @@ import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,6 +34,7 @@ class WypozyczenieRepositoryIT {
 	private static final LocalDate KONIEC = LocalDate.of(2027, 5, 15);
 	private static final BigDecimal CENA = new BigDecimal("750.00");
 	private static final Instant UTWORZONO = Instant.parse("2027-05-01T10:15:30Z");
+	private static final LocalDate DZISIAJ = LocalDate.of(2027, 5, 1);
 
 	@Autowired
 	private WypozyczenieRepository repozytorium;
@@ -70,9 +72,9 @@ class WypozyczenieRepositoryIT {
 			"zachodzi koncem,    2027-05-14, 2027-05-18"
 	})
 	void znajdujeWypozyczenieNakladajaceSieNaTermin(String opis, LocalDate dataOd, LocalDate dataDo) {
-		Wypozyczenie istniejace = zapiszRezerwacje(POCZATEK, KONIEC);
+		zapiszRezerwacje(POCZATEK, KONIEC);
 
-		assertThat(repozytorium.znajdzAktywneWTerminie(SAMOCHOD, dataOd, dataDo)).containsExactly(istniejace);
+		assertThat(zajete(dataOd, dataDo)).containsExactly(SAMOCHOD);
 	}
 
 	@ParameterizedTest(name = "{0}: {1} - {2}")
@@ -85,22 +87,24 @@ class WypozyczenieRepositoryIT {
 	void pomijaWypozyczenieSpozaTerminu(String opis, LocalDate dataOd, LocalDate dataDo) {
 		zapiszRezerwacje(POCZATEK, KONIEC);
 
-		assertThat(repozytorium.znajdzAktywneWTerminie(SAMOCHOD, dataOd, dataDo)).isEmpty();
+		assertThat(zajete(dataOd, dataDo)).isEmpty();
 	}
 
 	@Test
-	void pomijaWypozyczenieInnegoSamochodu() {
+	void zwracaKazdyZajetySamochodTylkoRaz() {
 		zapiszRezerwacje(POCZATEK, KONIEC);
+		zapiszRezerwacje(KONIEC, KONIEC.plusDays(3));
+		repozytorium.saveAndFlush(
+				new Wypozyczenie(KLIENT, INNY_SAMOCHOD, POCZATEK, KONIEC, CENA, UTWORZONO));
 
-		assertThat(repozytorium.znajdzAktywneWTerminie(INNY_SAMOCHOD, POCZATEK, KONIEC)).isEmpty();
+		assertThat(zajete(POCZATEK, KONIEC.plusDays(1))).containsExactlyInAnyOrder(SAMOCHOD, INNY_SAMOCHOD);
 	}
 
 	@Test
 	void wydaneWypozyczenieNadalZajmujeSamochod() {
-		Wypozyczenie istniejace = zapiszRezerwacje(POCZATEK, KONIEC);
-		ustawStatus(istniejace, StatusWypozyczenia.WYDANE);
+		ustawStatus(zapiszRezerwacje(POCZATEK, KONIEC), StatusWypozyczenia.WYDANE);
 
-		assertThat(repozytorium.znajdzAktywneWTerminie(SAMOCHOD, POCZATEK, KONIEC)).hasSize(1);
+		assertThat(zajete(POCZATEK, KONIEC)).containsExactly(SAMOCHOD);
 	}
 
 	@ParameterizedTest
@@ -108,7 +112,46 @@ class WypozyczenieRepositoryIT {
 	void pomijaNieaktywneWypozyczenie(StatusWypozyczenia status) {
 		ustawStatus(zapiszRezerwacje(POCZATEK, KONIEC), status);
 
-		assertThat(repozytorium.znajdzAktywneWTerminie(SAMOCHOD, POCZATEK, KONIEC)).isEmpty();
+		assertThat(zajete(POCZATEK, KONIEC)).isEmpty();
+	}
+
+	@Test
+	void samochodNiezwroconyPoTerminieJestZajetyWKazdymTerminie() {
+		ustawStatus(zapiszRezerwacje(POCZATEK, KONIEC), StatusWypozyczenia.WYDANE);
+
+		assertThat(zajeteMiesiacPozniej()).containsExactly(SAMOCHOD);
+	}
+
+	@Test
+	void wDniuZwrotuSamochodNieJestJeszczeSpozniony() {
+		ustawStatus(zapiszRezerwacje(POCZATEK, KONIEC), StatusWypozyczenia.WYDANE);
+
+		assertThat(repozytorium.znajdzZajeteSamochody(KONIEC, KONIEC.plusDays(2), KONIEC)).isEmpty();
+	}
+
+	@Test
+	void nieodebranaRezerwacjaPoTerminieNieBlokujeSamochodu() {
+		zapiszRezerwacje(POCZATEK, KONIEC);
+
+		assertThat(zajeteMiesiacPozniej()).isEmpty();
+	}
+
+	@Test
+	void bazaOdrzucaNakladajaceSieAktywneWypozyczeniaSamochodu() {
+		zapiszRezerwacje(POCZATEK, KONIEC);
+
+		assertThatThrownBy(() -> zapiszRezerwacje(KONIEC.minusDays(1), KONIEC.plusDays(2)))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ex_wypozyczenie_nakladanie");
+	}
+
+	@Test
+	void bazaPozwalaZarezerwowacTerminPoAnulowaniu() {
+		ustawStatus(zapiszRezerwacje(POCZATEK, KONIEC), StatusWypozyczenia.ANULOWANE);
+
+		zapiszRezerwacje(POCZATEK, KONIEC);
+
+		assertThat(zajete(POCZATEK, KONIEC)).containsExactly(SAMOCHOD);
 	}
 
 	@Test
@@ -116,6 +159,16 @@ class WypozyczenieRepositoryIT {
 		assertThatThrownBy(() -> zapiszRezerwacje(POCZATEK, POCZATEK))
 				.isInstanceOf(DataIntegrityViolationException.class)
 				.hasMessageContaining("ck_wypozyczenie_termin");
+	}
+
+	private Set<Long> zajete(LocalDate dataOd, LocalDate dataDo) {
+		return repozytorium.znajdzZajeteSamochody(dataOd, dataDo, DZISIAJ);
+	}
+
+	// Sprawdzane dzien po planowanym zwrocie, dla terminu o miesiac pozniejszego.
+	private Set<Long> zajeteMiesiacPozniej() {
+		LocalDate dzisiaj = KONIEC.plusDays(1);
+		return repozytorium.znajdzZajeteSamochody(KONIEC.plusMonths(1), KONIEC.plusMonths(2), dzisiaj);
 	}
 
 	private Wypozyczenie zapiszRezerwacje(LocalDate dataOd, LocalDate dataDo) {
