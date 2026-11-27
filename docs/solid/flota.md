@@ -17,3 +17,13 @@ Repozytoria odpowiadaja za dostep do bazy danych.
 
 Rozdzielenie modelu danych od dostepu do bazy pozwala
 zmieniac te elementy niezaleznie od siebie.
+
+
+## F2 - Kategorie samochodow
+
+### D - Dependency Inversion Principle
+
+`serwis/KategoriaService.java` przyjmuje w konstruktorze interfejs
+`repozytorium/KategoriaRepository.java`. Spring Data JPA dostarcza implementacje
+w aplikacji, a `KategoriaServiceTest` podstawia atrape repozytorium. Dzieki temu
+testy sprawdzaja logike serwisu bez uruchamiania bazy danych.
