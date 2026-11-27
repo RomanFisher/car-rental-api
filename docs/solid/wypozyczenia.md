@@ -30,11 +30,19 @@ Zamiana wyjatkow na odpowiedzi HTTP jest w jednym miejscu. Kontrolery i serwisy 
 
 Encja opisuje stan wypozyczenia i jego mapowanie na tabele, repozytorium odpowiada tylko za zapis i wyszukiwanie. To, ktore statusy zajmuja samochod, jest zapisane w jednym miejscu, w `StatusWypozyczenia`.
 
+`wypozyczenia/serwis/RezerwacjaService.java`, `DostepnoscService.java`, `WypozyczenieService.java`
+
+Rezerwowanie, ustalanie wolnych samochodow i odczyt wypozyczen to osobne klasy. Zmiana reguly zajetosci dotyczy tylko `DostepnoscService` i zapytania w repozytorium.
+
 ### Odwrocenie zaleznosci (D)
 
 `wypozyczenia/model/Wypozyczenie.java`
 
 Wypozyczenie przechowuje tylko `klientId` i `samochodId`, bez relacji do encji i kluczy obcych innych modulow. Dane o kliencie i samochodzie modul pobiera przez interfejsy z pakietow `api`.
+
+`wypozyczenia/serwis/RezerwacjaService.java`
+
+Serwis dostaje przez konstruktor interfejsy `KatalogSamochodow` i `WeryfikacjaKlientow`, wiec nie zna klas floty ani klientow. `RezerwacjaServiceTest` podstawia atrapy i sprawdza wszystkie odmowy bez bazy danych.
 
 ### Otwarte-zamkniete (O)
 

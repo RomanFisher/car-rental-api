@@ -20,9 +20,12 @@ Pakiet: `pl.wypozyczalnia.wypozyczenia`. Schemat bazy: `wypozyczenia`. Sprawdza:
 
 ## Reguly
 
-- `data_do` pozniejsza niz `data_od`, `data_od` nie z przeszlosci;
+- `data_do` pozniejsza niz `data_od`, `data_od` nie z przeszlosci, `data_do` najpozniej za 5 lat;
+- cena nie moze przekroczyc 99999999.99, inaczej 400;
 - liczba dob to roznica dni miedzy `data_od` i `data_do`;
 - samochod musi byc dostepny i nie moze miec innego aktywnego wypozyczenia w tym terminie; zwrot i nowe wydanie tego samego dnia sa dozwolone;
+- dwoch rownoleglych rezerwacji tego samochodu na nakladajace sie terminy nie mozna zapisac: pilnuje tego ograniczenie `ex_wypozyczenie_nakladanie` w bazie (409);
+- samochod wydany i niezwrocony po `data_do` jest zajety w kazdym terminie, dopoki nie zostanie zwrocony; nieodebrana rezerwacja po terminie go nie blokuje;
 - klient musi przejsc weryfikacje, inaczej 422 z lista powodow;
 - cena: do 6 dob stawka dobowa, od 7 dob rabat 10%, od 30 dob rabat 20%;
 - kara za spoznienie: 150% stawki dobowej za kazdy dzien po `data_do`;
