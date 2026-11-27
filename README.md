@@ -7,7 +7,7 @@ REST API wypozyczalni samochodow. Projekt koncowy: praca zespolowa w Git, czysty
 - Java 21, Spring Boot
 - Spring Data JPA, PostgreSQL, migracje Flyway
 - Swagger UI (springdoc-openapi)
-- JUnit 5, Testcontainers, JaCoCo
+- JUnit Jupiter 6, Testcontainers, JaCoCo
 - Maven
 
 ## Moduly
@@ -43,3 +43,4 @@ Swagger UI: `http://localhost:8080/swagger-ui.html`
 
 - zasady galezi, commitow i przegladu: [ZASADY_PRACY.md](ZASADY_PRACY.md)
 - plan, umowy miedzy modulami i kolejnosc prac: [docs/zadania/00-plan.md](docs/zadania/00-plan.md)
+- dokumentacja koncowa z opisem technik, logami i zrzutami: [docs/dokumentacja-koncowa.md](docs/dokumentacja-koncowa.md)
