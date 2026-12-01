@@ -55,18 +55,18 @@ public class SamochodService {
 	public DaneSamochoduFloty pobierz(Long id) {
 		return samochody.findById(id)
 				.map(this::odwzorujDane)
-				.orElseThrow(() -> brakSamochodu(id));
+				.orElseThrow(() -> utworzBrakSamochodu(id));
 	}
 
 	@Transactional
 	public DaneSamochoduFloty zmienStatus(Long id, StatusSamochodu status) {
 		Samochod samochod = samochody.znajdzDoZmiany(id)
-				.orElseThrow(() -> brakSamochodu(id));
+				.orElseThrow(() -> utworzBrakSamochodu(id));
 		samochod.zmienStatus(status);
 		return odwzorujDane(samochod);
 	}
 
-	private BrakZasobuException brakSamochodu(Long id) {
+	private BrakZasobuException utworzBrakSamochodu(Long id) {
 		return new BrakZasobuException("Nie znaleziono samochodu o identyfikatorze " + id + ".");
 	}
 

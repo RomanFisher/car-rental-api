@@ -24,7 +24,7 @@ class KlientServiceTest {
 
 	@Test
 	void odrzucaDateWaznosciPrzedWydaniem() {
-		DaneRejestracjiKlienta dane = noweDane(LocalDate.of(2015, 3, 1), LocalDate.of(2015, 2, 28));
+		DaneRejestracjiKlienta dane = utworzNoweDane(LocalDate.of(2015, 3, 1), LocalDate.of(2015, 2, 28));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
 				.isInstanceOf(NiepoprawneDaneException.class)
@@ -34,7 +34,7 @@ class KlientServiceTest {
 
 	@Test
 	void odrzucaPrzyszlaDateWydania() {
-		DaneRejestracjiKlienta dane = noweDane(LocalDate.of(2025, 1, 2), LocalDate.of(2035, 1, 2));
+		DaneRejestracjiKlienta dane = utworzNoweDane(LocalDate.of(2025, 1, 2), LocalDate.of(2035, 1, 2));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
 				.isInstanceOf(NiepoprawneDaneException.class)
@@ -45,7 +45,7 @@ class KlientServiceTest {
 	@Test
 	void odrzucaDzisiejszaDateUrodzenia() {
 		LocalDate dzisiaj = LocalDate.now(zegar);
-		DaneRejestracjiKlienta dane = noweDane(dzisiaj, dzisiaj, dzisiaj.plusYears(1));
+		DaneRejestracjiKlienta dane = utworzNoweDane(dzisiaj, dzisiaj, dzisiaj.plusYears(1));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
 				.isInstanceOf(NiepoprawneDaneException.class)
@@ -56,7 +56,7 @@ class KlientServiceTest {
 	@Test
 	void odrzucaPrawoJazdyWydaneWDniuUrodzenia() {
 		LocalDate dataUrodzenia = LocalDate.of(1995, 1, 1);
-		DaneRejestracjiKlienta dane = noweDane(dataUrodzenia, dataUrodzenia, LocalDate.of(2035, 1, 1));
+		DaneRejestracjiKlienta dane = utworzNoweDane(dataUrodzenia, dataUrodzenia, LocalDate.of(2035, 1, 1));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
 				.isInstanceOf(NiepoprawneDaneException.class)
@@ -66,7 +66,7 @@ class KlientServiceTest {
 
 	@Test
 	void odrzucaDateUrodzeniaSprzedRoku1900() {
-		DaneRejestracjiKlienta dane = noweDane(
+		DaneRejestracjiKlienta dane = utworzNoweDane(
 				LocalDate.of(1899, 12, 31), LocalDate.of(2015, 3, 1), LocalDate.of(2035, 3, 1));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
@@ -77,7 +77,7 @@ class KlientServiceTest {
 
 	@Test
 	void odrzucaWaznoscPoRoku9999() {
-		DaneRejestracjiKlienta dane = noweDane(LocalDate.of(2015, 3, 1), LocalDate.of(10000, 1, 1));
+		DaneRejestracjiKlienta dane = utworzNoweDane(LocalDate.of(2015, 3, 1), LocalDate.of(10000, 1, 1));
 
 		assertThatThrownBy(() -> serwis.zarejestruj(dane))
 				.isInstanceOf(NiepoprawneDaneException.class)
@@ -88,17 +88,17 @@ class KlientServiceTest {
 	@Test
 	void przyjmujeDatyNaGranicachZakresu() {
 		when(repozytorium.saveAndFlush(any(Klient.class))).thenAnswer(wywolanie -> wywolanie.getArgument(0));
-		DaneRejestracjiKlienta dane = noweDane(
+		DaneRejestracjiKlienta dane = utworzNoweDane(
 				LocalDate.of(1900, 1, 1), LocalDate.of(2015, 3, 1), LocalDate.of(9999, 12, 31));
 
 		assertThatCode(() -> serwis.zarejestruj(dane)).doesNotThrowAnyException();
 	}
 
-	private DaneRejestracjiKlienta noweDane(LocalDate dataWydania, LocalDate dataWaznosci) {
-		return noweDane(LocalDate.of(1995, 1, 1), dataWydania, dataWaznosci);
+	private DaneRejestracjiKlienta utworzNoweDane(LocalDate dataWydania, LocalDate dataWaznosci) {
+		return utworzNoweDane(LocalDate.of(1995, 1, 1), dataWydania, dataWaznosci);
 	}
 
-	private DaneRejestracjiKlienta noweDane(
+	private DaneRejestracjiKlienta utworzNoweDane(
 			LocalDate dataUrodzenia, LocalDate dataWydania, LocalDate dataWaznosci) {
 		return new DaneRejestracjiKlienta("Ada", "Przykladowa", "ada@example.test", dataUrodzenia,
 				"TEST-001", dataWydania, dataWaznosci);

@@ -34,20 +34,20 @@ class ObslugaWypozyczeniaServiceTest {
 
 	@BeforeEach
 	void samochodJestDostepny() {
-		when(katalog.znajdz(7L)).thenReturn(Optional.of(samochod(true)));
+		when(katalog.znajdz(7L)).thenReturn(Optional.of(utworzSamochod(true)));
 	}
 
 	@Test
 	void wydajeSamochodZRezerwacji() {
-		zapisane(rezerwacja(DZISIAJ, DZISIAJ.plusDays(2)));
+		przygotujWRepozytorium(utworzRezerwacje(DZISIAJ, DZISIAJ.plusDays(2)));
 
 		assertThat(serwis.wydaj(1L).status()).isEqualTo(StatusWypozyczenia.WYDANE);
 	}
 
 	@Test
 	void nieWydajeSamochoduNiedostepnegoWeFlocie() {
-		Wypozyczenie wypozyczenie = zapisane(rezerwacja(DZISIAJ, DZISIAJ.plusDays(2)));
-		when(katalog.znajdz(7L)).thenReturn(Optional.of(samochod(false)));
+		Wypozyczenie wypozyczenie = przygotujWRepozytorium(utworzRezerwacje(DZISIAJ, DZISIAJ.plusDays(2)));
+		when(katalog.znajdz(7L)).thenReturn(Optional.of(utworzSamochod(false)));
 
 		assertThatThrownBy(() -> serwis.wydaj(1L)).isInstanceOf(KonfliktException.class);
 		assertThat(wypozyczenie.getStatus()).isEqualTo(StatusWypozyczenia.REZERWACJA);
@@ -55,7 +55,7 @@ class ObslugaWypozyczeniaServiceTest {
 
 	@Test
 	void nieWydajeSamochoduNiezwroconegoPrzezPoprzedniegoKlienta() {
-		zapisane(rezerwacja(DZISIAJ, DZISIAJ.plusDays(2)));
+		przygotujWRepozytorium(utworzRezerwacje(DZISIAJ, DZISIAJ.plusDays(2)));
 		when(repozytorium.existsBySamochodIdAndStatusAndIdNot(7L, StatusWypozyczenia.WYDANE, null))
 				.thenReturn(true);
 
@@ -66,9 +66,9 @@ class ObslugaWypozyczeniaServiceTest {
 
 	@Test
 	void spoznionyZwrotNaliczaKare() {
-		Wypozyczenie wypozyczenie = rezerwacja(DZISIAJ.minusDays(5), DZISIAJ.minusDays(2));
+		Wypozyczenie wypozyczenie = utworzRezerwacje(DZISIAJ.minusDays(5), DZISIAJ.minusDays(2));
 		wypozyczenie.wydaj(DZISIAJ.minusDays(5));
-		zapisane(wypozyczenie);
+		przygotujWRepozytorium(wypozyczenie);
 
 		DaneWypozyczenia wynik = serwis.zwroc(1L);
 
@@ -79,7 +79,7 @@ class ObslugaWypozyczeniaServiceTest {
 
 	@Test
 	void anulujeRezerwacje() {
-		zapisane(rezerwacja(DZISIAJ.plusDays(3), DZISIAJ.plusDays(5)));
+		przygotujWRepozytorium(utworzRezerwacje(DZISIAJ.plusDays(3), DZISIAJ.plusDays(5)));
 
 		assertThat(serwis.anuluj(1L).status()).isEqualTo(StatusWypozyczenia.ANULOWANE);
 	}
@@ -91,16 +91,16 @@ class ObslugaWypozyczeniaServiceTest {
 		assertThatThrownBy(() -> serwis.anuluj(99L)).isInstanceOf(BrakZasobuException.class);
 	}
 
-	private Wypozyczenie zapisane(Wypozyczenie wypozyczenie) {
+	private Wypozyczenie przygotujWRepozytorium(Wypozyczenie wypozyczenie) {
 		when(repozytorium.znajdzDoZmiany(1L)).thenReturn(Optional.of(wypozyczenie));
 		return wypozyczenie;
 	}
 
-	private Wypozyczenie rezerwacja(LocalDate od, LocalDate dataDo) {
+	private Wypozyczenie utworzRezerwacje(LocalDate od, LocalDate dataDo) {
 		return new Wypozyczenie(3L, 7L, od, dataDo, STAWKA, Instant.parse("2029-05-01T10:00:00Z"));
 	}
 
-	private DaneSamochodu samochod(boolean dostepny) {
+	private DaneSamochodu utworzSamochod(boolean dostepny) {
 		return new DaneSamochodu(7L, "LU12345", "Toyota", "Yaris", STAWKA, dostepny);
 	}
 

@@ -32,11 +32,11 @@ class DostepnoscServiceTest {
 
 	@Test
 	void pomijaSamochodyZajeteWTerminie() {
-		when(katalog.pobierzDostepneDoWynajmu()).thenReturn(List.of(samochod(1L), samochod(2L)));
+		when(katalog.pobierzDostepneDoWynajmu()).thenReturn(List.of(utworzSamochod(1L), utworzSamochod(2L)));
 		when(repozytorium.znajdzZajeteSamochody(TERMIN.dataOd(), TERMIN.dataDo(), DZISIAJ))
 				.thenReturn(Set.of(1L));
 
-		assertThat(serwis.pobierzWolneSamochody(TERMIN)).containsExactly(samochod(2L));
+		assertThat(serwis.pobierzWolneSamochody(TERMIN)).containsExactly(utworzSamochod(2L));
 	}
 
 	@Test
@@ -48,7 +48,7 @@ class DostepnoscServiceTest {
 		verifyNoInteractions(katalog, repozytorium);
 	}
 
-	private DaneSamochodu samochod(Long id) {
+	private DaneSamochodu utworzSamochod(Long id) {
 		return new DaneSamochodu(id, "LU" + id, "Toyota", "Yaris", BigDecimal.TEN, true);
 	}
 

@@ -28,7 +28,7 @@ class KlientRepositoryIT {
 
 	@Test
 	void zapisujeIOdczytujeWszystkiePolaKlienta() {
-		Klient zapisany = repozytorium.saveAndFlush(nowyKlient("klient@example.test", "TEST-001"));
+		Klient zapisany = repozytorium.saveAndFlush(utworzKlienta("klient@example.test", "TEST-001"));
 		Long id = zapisany.getId();
 		assertThat(id).isNotNull();
 		menedzerEncji.clear();
@@ -49,8 +49,8 @@ class KlientRepositoryIT {
 
 	@Test
 	void odrzucaPowtorzonyEmail() {
-		repozytorium.saveAndFlush(nowyKlient("klient@example.test", "TEST-001"));
-		Klient duplikat = nowyKlient("klient@example.test", "TEST-002");
+		repozytorium.saveAndFlush(utworzKlienta("klient@example.test", "TEST-001"));
+		Klient duplikat = utworzKlienta("klient@example.test", "TEST-002");
 
 		assertThatThrownBy(() -> repozytorium.saveAndFlush(duplikat))
 				.isInstanceOf(DataIntegrityViolationException.class)
@@ -61,8 +61,8 @@ class KlientRepositoryIT {
 
 	@Test
 	void odrzucaPowtorzonyNumerPrawaJazdy() {
-		repozytorium.saveAndFlush(nowyKlient("klient@example.test", "TEST-001"));
-		Klient duplikat = nowyKlient("inny.klient@example.test", "TEST-001");
+		repozytorium.saveAndFlush(utworzKlienta("klient@example.test", "TEST-001"));
+		Klient duplikat = utworzKlienta("inny.klient@example.test", "TEST-001");
 
 		assertThatThrownBy(() -> repozytorium.saveAndFlush(duplikat))
 				.isInstanceOf(DataIntegrityViolationException.class)
@@ -72,7 +72,7 @@ class KlientRepositoryIT {
 								.isEqualTo("uq_klient_numer_prawa_jazdy"));
 	}
 
-	private Klient nowyKlient(String email, String numerPrawaJazdy) {
+	private Klient utworzKlienta(String email, String numerPrawaJazdy) {
 		return new Klient("Ada", "Przykladowa", email, LocalDate.of(1995, 4, 12),
 				numerPrawaJazdy, LocalDate.of(2015, 6, 10), LocalDate.of(2030, 6, 10));
 	}

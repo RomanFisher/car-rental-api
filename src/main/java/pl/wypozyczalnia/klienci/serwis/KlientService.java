@@ -63,7 +63,7 @@ public class KlientService {
 	}
 
 	private Klient pobierzDoZmiany(Long id) {
-		return repozytorium.znajdzDoZmiany(id).orElseThrow(() -> brakKlienta(id));
+		return repozytorium.znajdzDoZmiany(id).orElseThrow(() -> utworzBrakKlienta(id));
 	}
 
 	private DaneKlienta zapisz(Klient klient) {
@@ -86,10 +86,10 @@ public class KlientService {
 	public DaneKlienta pobierz(Long id) {
 		return repozytorium.findById(id)
 				.map(this::odwzorujDane)
-				.orElseThrow(() -> brakKlienta(id));
+				.orElseThrow(() -> utworzBrakKlienta(id));
 	}
 
-	private BrakZasobuException brakKlienta(Long id) {
+	private BrakZasobuException utworzBrakKlienta(Long id) {
 		return new BrakZasobuException("Nie znaleziono klienta o identyfikatorze " + id + ".");
 	}
 

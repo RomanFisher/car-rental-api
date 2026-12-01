@@ -26,7 +26,8 @@ public interface WypozyczenieRepository extends JpaRepository<Wypozyczenie, Long
 
 	/** Samochody, ktorych nie mozna zarezerwowac w podanym terminie. */
 	default Set<Long> znajdzZajeteSamochody(LocalDate dataOd, LocalDate dataDo, LocalDate dzisiaj) {
-		return znajdzZajete(dataOd, dataDo, dzisiaj, StatusWypozyczenia.aktywne(), StatusWypozyczenia.WYDANE);
+		return znajdzZajete(dataOd, dataDo, dzisiaj, StatusWypozyczenia.pobierzAktywne(),
+				StatusWypozyczenia.WYDANE);
 	}
 
 	// Nierownosci terminu sa ostre, bo w dniu zwrotu samochod mozna wydac kolejnemu klientowi.

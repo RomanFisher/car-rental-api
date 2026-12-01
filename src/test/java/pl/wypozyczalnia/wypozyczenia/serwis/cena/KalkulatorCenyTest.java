@@ -68,7 +68,7 @@ class KalkulatorCenyTest {
 
 		try (var kontekst = new AnnotationConfigApplicationContext(pakiet)) {
 			assertThat(kontekst.getBeansOfType(StrategiaCeny.class).values())
-					.extracting(StrategiaCeny::minimalnaLiczbaDob)
+					.extracting(StrategiaCeny::podajMinimalnaLiczbeDob)
 					.containsExactlyInAnyOrder(1L, 7L, 30L);
 		}
 	}

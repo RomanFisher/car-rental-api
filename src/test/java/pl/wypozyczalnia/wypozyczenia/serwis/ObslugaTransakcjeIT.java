@@ -57,7 +57,7 @@ class ObslugaTransakcjeIT {
 	void zapisujeNowyStatusWBazie() {
 		serwis.anuluj(id);
 
-		assertThat(status()).isEqualTo(StatusWypozyczenia.ANULOWANE);
+		assertThat(pobierzStatus()).isEqualTo(StatusWypozyczenia.ANULOWANE);
 	}
 
 	@Test
@@ -80,7 +80,7 @@ class ObslugaTransakcjeIT {
 				.hasCauseInstanceOf(KonfliktException.class);
 	}
 
-	private StatusWypozyczenia status() {
+	private StatusWypozyczenia pobierzStatus() {
 		return repozytorium.findById(id).orElseThrow().getStatus();
 	}
 

@@ -102,7 +102,7 @@ Zasady: [ZASADY_PRACY.md](../ZASADY_PRACY.md). Jedna Issue to jedna galaz, jeden
 Liczba commitow na `develop` (bez merge):
 
 ```
-    17	RomanFisher
+    18	RomanFisher
      6	Artsiom-Piatnitski
      6	OleksandrPyrlyk
 ```
@@ -134,6 +134,7 @@ Scalone Pull Requesty (ostatnia kolumna: ile razy przeglad zwrocil prace do popr
 | #46 | W4: Dodaj wydanie, zwrot, anulowanie i liste wypozyczen klienta | RomanFisher | s101749-droid | - |
 | #47 | W5: Dodaj funkcjonalny scenariusz calej aplikacji | RomanFisher | s101749-droid | - |
 | #49 | D3: Odrzucaj ulamki w polach liczb calkowitych | RomanFisher | s101749-droid | - |
+| #50 | W6: Dodaj dokumentacje koncowa | RomanFisher | s101749-droid | 1 |
 
 Przyklady bledow znalezionych w przegladzie przed scaleniem: przepelnienie ceny przy dlugiej rezerwacji (#42), brak transakcji niewykrywany przez testy (#40), testy przepuszczajace brak walidacji (#39).
 
@@ -141,6 +142,10 @@ Przyklady bledow znalezionych w przegladzie przed scaleniem: przepelnienie ceny 
 <summary>Historia galezi develop (git log --graph)</summary>
 
 ```
+*   Merge pull request #50 funkcja/dokumentacja-koncowa
+|\
+| * W6: Dodaj dokumentacje koncowa
+|/
 *   Merge pull request #49 poprawka/wspolne-liczby-calkowite
 |\
 | * D3: Odrzucaj ulamki w polach liczb calkowitych

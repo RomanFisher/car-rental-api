@@ -16,13 +16,13 @@ public class WypozyczenieService {
 
 	public List<DaneWypozyczenia> pobierzDlaKlienta(Long klientId) {
 		return repozytorium.findByKlientIdOrderById(klientId).stream()
-				.map(DaneWypozyczenia::z)
+				.map(DaneWypozyczenia::odwzoruj)
 				.toList();
 	}
 
 	public DaneWypozyczenia pobierz(Long id) {
 		return repozytorium.findById(id)
-				.map(DaneWypozyczenia::z)
+				.map(DaneWypozyczenia::odwzoruj)
 				.orElseThrow(() -> new BrakZasobuException(
 						"Nie znaleziono wypozyczenia o identyfikatorze " + id + "."));
 	}
