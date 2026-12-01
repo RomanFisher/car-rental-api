@@ -68,10 +68,11 @@ class ObslugaWypozyczeniaControllerIT {
 	@Test
 	void spoznionyZwrotNaliczaKareIZwalniaSamochod() throws Exception {
 		Integer id = zarezerwuj(OD, OD.plusDays(3));
-		operacja(id, "wydanie").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("WYDANE"));
+		wykonajOperacje(id, "wydanie").andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("WYDANE"));
 
 		ustawDzisiaj(OD.plusDays(5));
-		operacja(id, "zwrot")
+		wykonajOperacje(id, "zwrot")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("ZAKONCZONE"))
 				.andExpect(jsonPath("$.dataZwrotu").value(OD.plusDays(5).toString()))
@@ -87,24 +88,24 @@ class ObslugaWypozyczeniaControllerIT {
 	void niezwroconySamochodNieMozeBycWydanyNastepnemuKlientowi() throws Exception {
 		Integer pierwsze = zarezerwuj(OD, OD.plusDays(2));
 		Integer drugie = zarezerwuj(OD.plusDays(2), OD.plusDays(4));
-		operacja(pierwsze, "wydanie").andExpect(status().isOk());
+		wykonajOperacje(pierwsze, "wydanie").andExpect(status().isOk());
 
 		ustawDzisiaj(OD.plusDays(2));
 
-		operacja(drugie, "wydanie").andExpect(status().isConflict());
-		operacja(pierwsze, "zwrot").andExpect(status().isOk()).andExpect(jsonPath("$.kara").value(0.0));
-		operacja(drugie, "wydanie").andExpect(status().isOk());
+		wykonajOperacje(drugie, "wydanie").andExpect(status().isConflict());
+		wykonajOperacje(pierwsze, "zwrot").andExpect(status().isOk()).andExpect(jsonPath("$.kara").value(0.0));
+		wykonajOperacje(drugie, "wydanie").andExpect(status().isOk());
 	}
 
 	@Test
 	void anulowanaRezerwacjaZwalniaTerminINieDaSieJejWydac() throws Exception {
 		Integer id = zarezerwuj(OD, OD.plusDays(2));
 
-		operacja(id, "anulowanie")
+		wykonajOperacje(id, "anulowanie")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("ANULOWANE"));
 
-		operacja(id, "wydanie").andExpect(status().isConflict());
+		wykonajOperacje(id, "wydanie").andExpect(status().isConflict());
 		zarezerwuj(OD, OD.plusDays(2));
 	}
 
@@ -128,7 +129,7 @@ class ObslugaWypozyczeniaControllerIT {
 	@ParameterizedTest
 	@ValueSource(strings = {"wydanie", "zwrot", "anulowanie"})
 	void nieznaneWypozyczenieDaje404(String nazwa) throws Exception {
-		operacja(Integer.MAX_VALUE, nazwa).andExpect(status().isNotFound());
+		wykonajOperacje(Integer.MAX_VALUE, nazwa).andExpect(status().isNotFound());
 	}
 
 	@ParameterizedTest
@@ -148,7 +149,7 @@ class ObslugaWypozyczeniaControllerIT {
 				""".formatted(klientId, samochodId, od, dataDo));
 	}
 
-	private ResultActions operacja(Integer id, String nazwa) throws Exception {
+	private ResultActions wykonajOperacje(Integer id, String nazwa) throws Exception {
 		return mvc.perform(post(SCIEZKA + "/{id}/" + nazwa, id));
 	}
 

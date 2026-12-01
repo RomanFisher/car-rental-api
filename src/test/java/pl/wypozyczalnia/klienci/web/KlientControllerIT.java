@@ -177,7 +177,7 @@ class KlientControllerIT {
 	@Test
 	void edycjaSprawdzaDatyTakJakRejestracja() throws Exception {
 		String klient = zarejestruj("daty@example.test", "TEST-011");
-		String bledneDane = daneKlienta("daty@example.test", "TEST-011")
+		String bledneDane = utworzDaneKlienta("daty@example.test", "TEST-011")
 				.replace("2030-06-10", "2015-06-09");
 
 		mockMvc.perform(put(klient).contentType(MediaType.APPLICATION_JSON).content(bledneDane))
@@ -220,7 +220,7 @@ class KlientControllerIT {
 
 	private ResultActions edytuj(String klient, String email, String numerPrawaJazdy) throws Exception {
 		return mockMvc.perform(put(klient).contentType(MediaType.APPLICATION_JSON)
-				.content(daneKlienta(email, numerPrawaJazdy)));
+				.content(utworzDaneKlienta(email, numerPrawaJazdy)));
 	}
 
 	private String zarejestruj(String email, String numerPrawaJazdy) throws Exception {
@@ -231,10 +231,10 @@ class KlientControllerIT {
 
 	private ResultActions wyslijRejestracje(String email, String numerPrawaJazdy) throws Exception {
 		return mockMvc.perform(post(SCIEZKA).contentType(MediaType.APPLICATION_JSON)
-				.content(daneKlienta(email, numerPrawaJazdy)));
+				.content(utworzDaneKlienta(email, numerPrawaJazdy)));
 	}
 
-	private String daneKlienta(String email, String numerPrawaJazdy) {
+	private String utworzDaneKlienta(String email, String numerPrawaJazdy) {
 		return """
 				{
 				  "imie": "Ada",

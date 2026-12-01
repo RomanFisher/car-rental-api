@@ -34,42 +34,42 @@ class RegulyWynajmuServiceTest {
 
 	@Test
 	void dopuszczaKlientaWDniuDwudziestychPierwszychUrodzin() {
-		assertThat(wiek.sprawdz(poprawnyKlient(), ROZPOCZECIE, ZWROT)).isEmpty();
+		assertThat(wiek.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT)).isEmpty();
 	}
 
 	@Test
 	void odrzucaKlientaDzienPrzedDwudziestymiPierwszymiUrodzinami() {
-		assertThat(wiek.sprawdz(poprawnyKlient(), ROZPOCZECIE.minusDays(1), ZWROT)).isPresent();
+		assertThat(wiek.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE.minusDays(1), ZWROT)).isPresent();
 	}
 
 	@Test
 	void dopuszczaKlientaWRoczniceWydaniaPrawaJazdy() {
-		assertThat(staz.sprawdz(poprawnyKlient(), ROZPOCZECIE, ZWROT)).isEmpty();
+		assertThat(staz.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT)).isEmpty();
 	}
 
 	@Test
 	void odrzucaKlientaDzienPrzedRocznicaWydaniaPrawaJazdy() {
-		assertThat(staz.sprawdz(poprawnyKlient(), ROZPOCZECIE.minusDays(1), ZWROT)).isPresent();
+		assertThat(staz.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE.minusDays(1), ZWROT)).isPresent();
 	}
 
 	@Test
 	void dopuszczaPrawoJazdyWazneWDniuZwrotu() {
-		assertThat(waznosc.sprawdz(poprawnyKlient(), ROZPOCZECIE, ZWROT)).isEmpty();
+		assertThat(waznosc.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT)).isEmpty();
 	}
 
 	@Test
 	void odrzucaPrawoJazdyWygasajacePrzedZwrotem() {
-		assertThat(waznosc.sprawdz(poprawnyKlient(), ROZPOCZECIE, ZWROT.plusDays(1))).isPresent();
+		assertThat(waznosc.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT.plusDays(1))).isPresent();
 	}
 
 	@Test
 	void dopuszczaNiezablokowanegoKlienta() {
-		assertThat(blokada.sprawdz(poprawnyKlient(), ROZPOCZECIE, ZWROT)).isEmpty();
+		assertThat(blokada.sprawdz(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT)).isEmpty();
 	}
 
 	@Test
 	void odrzucaZablokowanegoKlienta() {
-		Klient klient = spy(poprawnyKlient());
+		Klient klient = spy(utworzPoprawnegoKlienta());
 		doReturn(true).when(klient).isZablokowany();
 
 		assertThat(blokada.sprawdz(klient, ROZPOCZECIE, ZWROT)).contains("Klient jest zablokowany.");
@@ -79,12 +79,12 @@ class RegulyWynajmuServiceTest {
 	void zwracaPustaListeGdyWszystkieRegulySaSpelnione() {
 		RegulyWynajmuService serwis = new RegulyWynajmuService(List.of(wiek, staz, waznosc, blokada));
 
-		assertThat(serwis.zbierzPowodyOdmowy(poprawnyKlient(), ROZPOCZECIE, ZWROT)).isEmpty();
+		assertThat(serwis.zbierzPowodyOdmowy(utworzPoprawnegoKlienta(), ROZPOCZECIE, ZWROT)).isEmpty();
 	}
 
 	@Test
 	void zwracaWszystkiePowodyOdmowyTakzeZDodatkowejReguly() {
-		Klient klient = spy(poprawnyKlient());
+		Klient klient = spy(utworzPoprawnegoKlienta());
 		doReturn(true).when(klient).isZablokowany();
 		RegulaWynajmu dodatkowa = (dane, dataOd, dataDo) -> Optional.of("Inna odmowa.");
 		RegulyWynajmuService serwis = new RegulyWynajmuService(
@@ -111,7 +111,7 @@ class RegulyWynajmuServiceTest {
 		}
 	}
 
-	private Klient poprawnyKlient() {
+	private Klient utworzPoprawnegoKlienta() {
 		return new Klient("Ada", "Przykladowa", "ada@example.test", URODZINY, "TEST-001",
 				WYDANIE_PRAWA_JAZDY, ZWROT);
 	}

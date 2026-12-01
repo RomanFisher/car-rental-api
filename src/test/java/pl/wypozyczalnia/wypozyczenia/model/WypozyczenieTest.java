@@ -20,7 +20,7 @@ class WypozyczenieTest {
 
 	@Test
 	void rezerwacjaPrzechodziPrzezWydanieDoZakonczenia() {
-		Wypozyczenie wypozyczenie = rezerwacja();
+		Wypozyczenie wypozyczenie = utworzRezerwacje();
 
 		wypozyczenie.wydaj(OD);
 		assertThat(wypozyczenie.getStatus()).isEqualTo(StatusWypozyczenia.WYDANE);
@@ -33,7 +33,7 @@ class WypozyczenieTest {
 
 	@Test
 	void rezerwacjeMoznaAnulowac() {
-		Wypozyczenie wypozyczenie = rezerwacja();
+		Wypozyczenie wypozyczenie = utworzRezerwacje();
 
 		wypozyczenie.anuluj();
 
@@ -53,16 +53,17 @@ class WypozyczenieTest {
 			"ANULOWANE, anulowanie"
 	})
 	void odrzucaNiedozwolonePrzejscie(StatusWypozyczenia status, String operacja) {
-		Wypozyczenie wypozyczenie = wStatusie(status);
+		Wypozyczenie wypozyczenie = utworzWStatusie(status);
 
-		assertThatThrownBy(() -> operacja(operacja).accept(wypozyczenie)).isInstanceOf(KonfliktException.class);
+		assertThatThrownBy(() -> wybierzOperacje(operacja).accept(wypozyczenie))
+				.isInstanceOf(KonfliktException.class);
 		assertThat(wypozyczenie.getStatus()).isEqualTo(status);
 	}
 
 	@ParameterizedTest
 	@CsvSource({"2029-05-09", "2029-05-13", "2029-05-20"})
 	void nieWydajeSamochoduPozaTerminem(LocalDate dzien) {
-		Wypozyczenie wypozyczenie = rezerwacja();
+		Wypozyczenie wypozyczenie = utworzRezerwacje();
 
 		assertThatThrownBy(() -> wypozyczenie.wydaj(dzien)).isInstanceOf(KonfliktException.class);
 		assertThat(wypozyczenie.getStatus()).isEqualTo(StatusWypozyczenia.REZERWACJA);
@@ -70,20 +71,20 @@ class WypozyczenieTest {
 
 	@Test
 	void wydajeSamochodJeszczeWOstatnimDniuPrzedZwrotem() {
-		Wypozyczenie wypozyczenie = rezerwacja();
+		Wypozyczenie wypozyczenie = utworzRezerwacje();
 
 		wypozyczenie.wydaj(DO.minusDays(1));
 
 		assertThat(wypozyczenie.getStatus()).isEqualTo(StatusWypozyczenia.WYDANE);
 	}
 
-	private Wypozyczenie rezerwacja() {
+	private Wypozyczenie utworzRezerwacje() {
 		Instant utworzono = Instant.parse("2029-05-01T10:00:00Z");
 		return new Wypozyczenie(1L, 7L, OD, DO, new BigDecimal("300.00"), utworzono);
 	}
 
-	private Wypozyczenie wStatusie(StatusWypozyczenia status) {
-		Wypozyczenie wypozyczenie = rezerwacja();
+	private Wypozyczenie utworzWStatusie(StatusWypozyczenia status) {
+		Wypozyczenie wypozyczenie = utworzRezerwacje();
 		if (status == StatusWypozyczenia.ANULOWANE) {
 			wypozyczenie.anuluj();
 		}
@@ -96,7 +97,7 @@ class WypozyczenieTest {
 		return wypozyczenie;
 	}
 
-	private Consumer<Wypozyczenie> operacja(String nazwa) {
+	private Consumer<Wypozyczenie> wybierzOperacje(String nazwa) {
 		return switch (nazwa) {
 			case "wydanie" -> wypozyczenie -> wypozyczenie.wydaj(OD);
 			case "zwrot" -> wypozyczenie -> wypozyczenie.zwroc(DO, BigDecimal.ZERO);

@@ -53,17 +53,17 @@ class ScenariuszWypozyczalniIT {
 				.build();
 		Number samochodId = dodajSamochod();
 		Number klientId = zarejestrujKlienta();
-		assertThat(wolneSamochody()).contains(samochodId);
+		assertThat(pobierzWolneSamochody()).contains(samochodId);
 
 		String wypozyczenie = zarezerwuj(klientId, samochodId);
-		assertThat(wolneSamochody()).doesNotContain(samochodId);
+		assertThat(pobierzWolneSamochody()).doesNotContain(samochodId);
 		assertThatExceptionOfType(HttpClientErrorException.Conflict.class)
 				.isThrownBy(() -> zarezerwuj(klientId, samochodId));
 
-		assertThat(operacja(wypozyczenie, "wydanie")).containsEntry("status", "WYDANE");
+		assertThat(wykonajOperacje(wypozyczenie, "wydanie")).containsEntry("status", "WYDANE");
 
 		ustawDzisiaj(FAKTYCZNY_ZWROT);
-		assertThat(operacja(wypozyczenie, "zwrot"))
+		assertThat(wykonajOperacje(wypozyczenie, "zwrot"))
 				.containsEntry("status", "ZAKONCZONE")
 				.containsEntry("dataZwrotu", FAKTYCZNY_ZWROT.toString())
 				// dwa dni spoznienia po 150% stawki 100
@@ -73,15 +73,15 @@ class ScenariuszWypozyczalniIT {
 	}
 
 	private Number dodajSamochod() {
-		Number kategoriaId = identyfikator(utworz("/api/kategorie",
+		Number kategoriaId = pobierzIdentyfikator(utworz("/api/kategorie",
 				Map.of("nazwa", "Scenariusz W5", "stawkaDobowa", 100)));
 		Map<String, Object> samochod = Map.of("numerRejestracyjny", "W5 SCEN1", "marka", "Toyota",
 				"model", "Yaris", "rokProdukcji", 2024, "kategoriaId", kategoriaId);
-		return identyfikator(utworz("/api/samochody", samochod));
+		return pobierzIdentyfikator(utworz("/api/samochody", samochod));
 	}
 
 	private Number zarejestrujKlienta() {
-		return identyfikator(utworz("/api/klienci", Map.of("imie", "Ada", "nazwisko", "Przykladowa",
+		return pobierzIdentyfikator(utworz("/api/klienci", Map.of("imie", "Ada", "nazwisko", "Przykladowa",
 				"email", "scenariusz-w5@example.test", "dataUrodzenia", "1995-04-12",
 				"numerPrawaJazdy", "TEST-W5-001", "prawoJazdyOd", "2015-06-10",
 				"prawoJazdyWazneDo", "2035-06-10")));
@@ -109,17 +109,17 @@ class ScenariuszWypozyczalniIT {
 		return odpowiedz;
 	}
 
-	private Number identyfikator(ResponseEntity<Map<String, Object>> odpowiedz) {
+	private Number pobierzIdentyfikator(ResponseEntity<Map<String, Object>> odpowiedz) {
 		assertThat(odpowiedz.getBody()).containsKey("id");
 		return (Number) odpowiedz.getBody().get("id");
 	}
 
-	private Map<String, Object> operacja(String wypozyczenie, String nazwa) {
+	private Map<String, Object> wykonajOperacje(String wypozyczenie, String nazwa) {
 		return http.post().uri(wypozyczenie + "/" + nazwa)
 				.retrieve().body(new ParameterizedTypeReference<>() { });
 	}
 
-	private List<Object> wolneSamochody() {
+	private List<Object> pobierzWolneSamochody() {
 		String termin = "?od=" + DZIEN_REZERWACJI + "&do=" + PLANOWANY_ZWROT;
 		return pobierzListe(WYPOZYCZENIA + "/wolne-samochody" + termin).stream()
 				.map(samochod -> samochod.get("id"))

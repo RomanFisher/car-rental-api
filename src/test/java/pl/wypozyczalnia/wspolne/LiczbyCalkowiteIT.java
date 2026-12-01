@@ -31,7 +31,7 @@ class LiczbyCalkowiteIT {
 				"rokProdukcji":2024.7,"kategoriaId":1}
 				""";
 
-		wyslij("/api/samochody", samochod).andExpect(nieczytelneZapytanie());
+		wyslij("/api/samochody", samochod).andExpect(sprawdzNieczytelneZapytanie());
 	}
 
 	@Test
@@ -40,7 +40,7 @@ class LiczbyCalkowiteIT {
 				{"klientId":1.5,"samochodId":1,"dataOd":"2029-05-10","dataDo":"2029-05-12"}
 				""";
 
-		wyslij("/api/wypozyczenia", rezerwacja).andExpect(nieczytelneZapytanie());
+		wyslij("/api/wypozyczenia", rezerwacja).andExpect(sprawdzNieczytelneZapytanie());
 	}
 
 	private ResultActions wyslij(String adres, String dane) throws Exception {
@@ -48,7 +48,7 @@ class LiczbyCalkowiteIT {
 				.andExpect(status().isBadRequest());
 	}
 
-	private ResultMatcher nieczytelneZapytanie() {
+	private ResultMatcher sprawdzNieczytelneZapytanie() {
 		return jsonPath("$.detail").value("Failed to read request");
 	}
 

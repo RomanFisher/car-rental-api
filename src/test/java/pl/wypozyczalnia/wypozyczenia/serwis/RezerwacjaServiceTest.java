@@ -55,7 +55,7 @@ class RezerwacjaServiceTest {
 
 	@BeforeEach
 	void wszystkoPozwalaNaRezerwacje() {
-		when(katalog.znajdz(7L)).thenReturn(Optional.of(samochod(true)));
+		when(katalog.znajdz(7L)).thenReturn(Optional.of(utworzSamochod(true)));
 		when(weryfikacja.sprawdz(3L, OD, DO)).thenReturn(new WynikWeryfikacji(true, List.of()));
 		when(kalkulator.obliczCene(STAWKA, OD, DO)).thenReturn(CENA);
 		when(repozytorium.saveAndFlush(any(Wypozyczenie.class)))
@@ -128,7 +128,7 @@ class RezerwacjaServiceTest {
 
 	@Test
 	void nieMoznaZarezerwowacSamochoduNiedostepnegoWeFlocie() {
-		when(katalog.znajdz(7L)).thenReturn(Optional.of(samochod(false)));
+		when(katalog.znajdz(7L)).thenReturn(Optional.of(utworzSamochod(false)));
 
 		odrzuca(KonfliktException.class);
 	}
@@ -161,14 +161,14 @@ class RezerwacjaServiceTest {
 	@Test
 	void rownoleglaRezerwacjaTegoTerminuDajeKonflikt() {
 		when(repozytorium.saveAndFlush(any(Wypozyczenie.class)))
-				.thenThrow(bladBazy("23P01"));
+				.thenThrow(utworzBladBazy("23P01"));
 
 		assertThatThrownBy(() -> serwis.zarezerwuj(REZERWACJA)).isInstanceOf(KonfliktException.class);
 	}
 
 	@Test
 	void innychNaruszenBazyNieZamieniaNaKonflikt() {
-		DataIntegrityViolationException blad = bladBazy("23514");
+		DataIntegrityViolationException blad = utworzBladBazy("23514");
 		when(repozytorium.saveAndFlush(any(Wypozyczenie.class))).thenThrow(blad);
 
 		assertThatThrownBy(() -> serwis.zarezerwuj(REZERWACJA)).isSameAs(blad);
@@ -179,11 +179,11 @@ class RezerwacjaServiceTest {
 		verify(repozytorium, never()).saveAndFlush(any());
 	}
 
-	private DaneSamochodu samochod(boolean dostepny) {
+	private DaneSamochodu utworzSamochod(boolean dostepny) {
 		return new DaneSamochodu(7L, "LU12345", "Toyota", "Yaris", STAWKA, dostepny);
 	}
 
-	private DataIntegrityViolationException bladBazy(String kodPostgresql) {
+	private DataIntegrityViolationException utworzBladBazy(String kodPostgresql) {
 		return new DataIntegrityViolationException("Blad bazy", new SQLException("Blad bazy", kodPostgresql));
 	}
 
