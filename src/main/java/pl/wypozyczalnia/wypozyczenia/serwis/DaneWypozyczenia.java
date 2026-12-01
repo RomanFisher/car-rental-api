@@ -10,7 +10,7 @@ public record DaneWypozyczenia(Long id, Long klientId, Long samochodId, LocalDat
 		LocalDate dataZwrotu, StatusWypozyczenia status, BigDecimal cenaPlanowana, BigDecimal kara,
 		Instant utworzono) {
 
-	static DaneWypozyczenia z(Wypozyczenie wypozyczenie) {
+	static DaneWypozyczenia odwzoruj(Wypozyczenie wypozyczenie) {
 		return new DaneWypozyczenia(wypozyczenie.getId(), wypozyczenie.getKlientId(),
 				wypozyczenie.getSamochodId(), wypozyczenie.getDataOd(), wypozyczenie.getDataDo(),
 				wypozyczenie.getDataZwrotu(), wypozyczenie.getStatus(), wypozyczenie.getCenaPlanowana(),

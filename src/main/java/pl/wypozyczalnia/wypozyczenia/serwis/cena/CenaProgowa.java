@@ -14,7 +14,7 @@ abstract class CenaProgowa implements StrategiaCeny {
 	}
 
 	@Override
-	public long minimalnaLiczbaDob() {
+	public long podajMinimalnaLiczbeDob() {
 		return minimalnaLiczbaDob;
 	}
 

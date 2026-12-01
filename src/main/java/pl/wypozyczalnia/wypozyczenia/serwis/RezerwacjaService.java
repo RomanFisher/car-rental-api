@@ -93,7 +93,7 @@ public class RezerwacjaService {
 	// Rownolegla rezerwacja mogla zajac termin po sprawdzeniu, wtedy odrzuca ja ograniczenie bazy.
 	private DaneWypozyczenia zapisz(Wypozyczenie wypozyczenie) {
 		try {
-			return DaneWypozyczenia.z(repozytorium.saveAndFlush(wypozyczenie));
+			return DaneWypozyczenia.odwzoruj(repozytorium.saveAndFlush(wypozyczenie));
 		} catch (DataIntegrityViolationException wyjatek) {
 			if (wyjatek.getMostSpecificCause() instanceof SQLException blad
 					&& NAKLADAJACE_SIE_TERMINY.equals(blad.getSQLState())) {

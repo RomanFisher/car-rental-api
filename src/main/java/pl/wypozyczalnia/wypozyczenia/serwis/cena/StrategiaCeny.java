@@ -8,7 +8,7 @@ import java.math.BigDecimal;
  */
 public interface StrategiaCeny {
 
-	long minimalnaLiczbaDob();
+	long podajMinimalnaLiczbeDob();
 
 	BigDecimal obliczCene(BigDecimal stawkaDobowa, long liczbaDob);
 

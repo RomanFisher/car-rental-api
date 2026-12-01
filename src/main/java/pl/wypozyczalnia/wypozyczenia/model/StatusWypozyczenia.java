@@ -10,7 +10,7 @@ public enum StatusWypozyczenia {
 	ANULOWANE;
 
 	/** Statusy, w ktorych wypozyczenie zajmuje samochod w swoim terminie. */
-	public static Set<StatusWypozyczenia> aktywne() {
+	public static Set<StatusWypozyczenia> pobierzAktywne() {
 		return Set.of(REZERWACJA, WYDANE);
 	}
 

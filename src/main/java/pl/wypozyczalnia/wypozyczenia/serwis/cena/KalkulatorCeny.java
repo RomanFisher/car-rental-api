@@ -22,8 +22,8 @@ public class KalkulatorCeny {
 	public BigDecimal obliczCene(BigDecimal stawkaDobowa, LocalDate dataOd, LocalDate dataDo) {
 		long liczbaDob = ChronoUnit.DAYS.between(dataOd, dataDo);
 		return strategie.stream()
-				.filter(strategia -> strategia.minimalnaLiczbaDob() <= liczbaDob)
-				.max(Comparator.comparingLong(StrategiaCeny::minimalnaLiczbaDob))
+				.filter(strategia -> strategia.podajMinimalnaLiczbeDob() <= liczbaDob)
+				.max(Comparator.comparingLong(StrategiaCeny::podajMinimalnaLiczbeDob))
 				.orElseThrow(() -> new NiepoprawneDaneException(ZA_KROTKI_TERMIN))
 				.obliczCene(stawkaDobowa, liczbaDob);
 	}

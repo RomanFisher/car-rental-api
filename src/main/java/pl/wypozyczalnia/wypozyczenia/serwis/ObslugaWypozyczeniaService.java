@@ -36,7 +36,7 @@ public class ObslugaWypozyczeniaService {
 		Wypozyczenie wypozyczenie = pobierzDoZmiany(id);
 		sprawdzSamochodPrzedWydaniem(wypozyczenie);
 		wypozyczenie.wydaj(LocalDate.now(zegar));
-		return DaneWypozyczenia.z(wypozyczenie);
+		return DaneWypozyczenia.odwzoruj(wypozyczenie);
 	}
 
 	public DaneWypozyczenia zwroc(Long id) {
@@ -45,13 +45,13 @@ public class ObslugaWypozyczeniaService {
 		BigDecimal stawkaDobowa = pobierzSamochod(wypozyczenie.getSamochodId()).stawkaDobowa();
 		BigDecimal kara = kalkulatorKary.obliczKare(stawkaDobowa, wypozyczenie.getDataDo(), dzisiaj);
 		wypozyczenie.zwroc(dzisiaj, kara);
-		return DaneWypozyczenia.z(wypozyczenie);
+		return DaneWypozyczenia.odwzoruj(wypozyczenie);
 	}
 
 	public DaneWypozyczenia anuluj(Long id) {
 		Wypozyczenie wypozyczenie = pobierzDoZmiany(id);
 		wypozyczenie.anuluj();
-		return DaneWypozyczenia.z(wypozyczenie);
+		return DaneWypozyczenia.odwzoruj(wypozyczenie);
 	}
 
 	private Wypozyczenie pobierzDoZmiany(Long id) {
